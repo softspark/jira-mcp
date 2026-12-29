@@ -11,3 +11,6 @@
 /.github/agents/
 /.github/hooks/
 /.github/skills/
+
+# Task files of SoftSpark Dispatch: they quote private messages and never belong in this repository.
+/.dispatch/
