@@ -88,13 +88,13 @@ describe('formatBulkResult', () => {
   it('formats individual task results', () => {
     const result = createBulkResult({
       results: [
-        createTaskResult({ summary: 'Admin task', issue_key: 'E8A-300', action: 'created' }),
+        createTaskResult({ summary: 'Admin task', issue_key: 'DEMO2-300', action: 'created' }),
         createTaskResult({ summary: 'Failed task', issue_key: null, action: 'failed', error: 'API timeout' }),
       ],
     });
     const output = formatBulkResult(result);
 
-    expect(output).toContain('[CREATED] E8A-300: Admin task');
+    expect(output).toContain('[CREATED] DEMO2-300: Admin task');
     expect(output).toContain('[FAILED] (no key): Failed task - API timeout');
   });
 
@@ -147,10 +147,10 @@ describe('formatTaskResult', () => {
   it('formats an updated task result', () => {
     const task = createTaskResult({
       action: 'updated',
-      issue_key: 'BIEL-2',
+      issue_key: 'DEMO-2',
       summary: 'Updated task',
     });
-    expect(formatTaskResult(task)).toBe('[UPDATED] BIEL-2: Updated task');
+    expect(formatTaskResult(task)).toBe('[UPDATED] DEMO-2: Updated task');
   });
 
   it('formats a failed task result', () => {

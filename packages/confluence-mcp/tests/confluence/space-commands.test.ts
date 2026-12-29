@@ -73,7 +73,7 @@ describe('space CLI commands', () => {
     expect((await readConfig())['default_space']).toBe('DOCS');
   });
 
-  it.each(['DevOps', 'DOCS', 'KB1', 'My_Space', 'docs', '~lukasz'])(
+  it.each(['DevOps', 'DOCS', 'KB1', 'My_Space', 'docs', '~demouser'])(
     'accepts the real-world space key %s',
     async (key) => {
       // Confluence keeps the case a space was created with, unlike a Jira

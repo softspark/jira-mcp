@@ -55,7 +55,7 @@ export async function handleAddProject(
 ): Promise<void> {
   if (!isValidProjectKey(key)) {
     throw new Error(
-      `Invalid project key "${key}": must be uppercase alphanumeric starting with a letter (e.g. PROJ, E8A).`,
+      `Invalid project key "${key}": must be uppercase alphanumeric starting with a letter (e.g. PROJ, DEMO2).`,
     );
   }
 

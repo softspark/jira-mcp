@@ -419,7 +419,7 @@ export function getSpaceConfig(
  * Get the instance configuration for a specific project.
  *
  * @param config  Fully loaded JiraConfig.
- * @param projectKey  Project key (e.g. "E8A"). Uses default_project when omitted.
+ * @param projectKey  Project key (e.g. "DEMO2"). Uses default_project when omitted.
  * @returns Tuple of [resolvedProjectKey, instanceConfig].
  * @throws {ConfigValidationError} If the project key is not configured.
  */

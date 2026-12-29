@@ -236,7 +236,7 @@ describe('BulkConfigSchema', () => {
 
   it('accepts epic key with numbers in project part', () => {
     const result = BulkConfigSchema.safeParse({
-      epic_key: 'E8A-202',
+      epic_key: 'DEMO2-202',
       tasks: [{ summary: 'Task' }],
     });
     expect(result.success).toBe(true);

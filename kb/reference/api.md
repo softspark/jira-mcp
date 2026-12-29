@@ -755,15 +755,15 @@ Per-project errors do not abort the whole call; they are reported in the `config
   "total_succeeded": 2,
   "configs": [
     {
-      "project_key": "BIEL",
-      "config_path": "/Users/me/.softspark/jira-mcp/templates/tasks/BIEL/monthly_admin.json",
+      "project_key": "DEMO",
+      "config_path": "/Users/me/.softspark/jira-mcp/templates/tasks/DEMO/monthly_admin.json",
       "status": "success",
       "summary": { "created": 0, "updated": 0, "failed": 0, "skipped": 0, "previewed": 1 },
       "dry_run": true
     },
     {
-      "project_key": "E8A",
-      "config_path": "/Users/me/.softspark/jira-mcp/templates/tasks/E8A/monthly_admin.json",
+      "project_key": "DEMO2",
+      "config_path": "/Users/me/.softspark/jira-mcp/templates/tasks/DEMO2/monthly_admin.json",
       "status": "success",
       "summary": { "created": 0, "updated": 0, "failed": 0, "skipped": 0, "previewed": 1 },
       "dry_run": true
@@ -969,7 +969,7 @@ Upload one local file to a task (`POST /rest/api/3/issue/{key}/attachments`, mul
 **Input example**
 
 ```json
-{ "task_key": "TPR-195", "file_path": "/Users/me/Desktop/bug.png" }
+{ "task_key": "DEMO-123", "file_path": "/Users/me/Desktop/bug.png" }
 ```
 
 **Output example**
@@ -977,7 +977,7 @@ Upload one local file to a task (`POST /rest/api/3/issue/{key}/attachments`, mul
 ```json
 {
   "success": true,
-  "task_key": "TPR-195",
+  "task_key": "DEMO-123",
   "attachments": [
     {
       "id": "10432",
@@ -989,7 +989,7 @@ Upload one local file to a task (`POST /rest/api/3/issue/{key}/attachments`, mul
       "content_url": "https://site.atlassian.net/rest/api/3/attachment/content/10432"
     }
   ],
-  "message": "Attached 'bug.png' to TPR-195"
+  "message": "Attached 'bug.png' to DEMO-123"
 }
 ```
 
@@ -1008,7 +1008,7 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
 **Input example**
 
 ```json
-{ "task_key": "TPR-195" }
+{ "task_key": "DEMO-123" }
 ```
 
 **Output example**
@@ -1016,7 +1016,7 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
 ```json
 {
   "success": true,
-  "task_key": "TPR-195",
+  "task_key": "DEMO-123",
   "attachments": [
     {
       "id": "10432",
@@ -1028,7 +1028,7 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
       "content_url": "https://site.atlassian.net/rest/api/3/attachment/content/10432"
     }
   ],
-  "message": "Found 1 attachment(s) on TPR-195"
+  "message": "Found 1 attachment(s) on DEMO-123"
 }
 ```
 

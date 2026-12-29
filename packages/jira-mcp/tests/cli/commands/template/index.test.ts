@@ -152,7 +152,7 @@ Hello team
         {
           summary: 'Prace administracyjne DevOps {MONTH}',
           type: 'Task',
-          assignee: 'lem@spyro-soft.com',
+          assignee: 'user@example.com',
           priority: 'Medium',
           labels: ['DevOps'],
           estimate_hours: 8,
@@ -169,16 +169,16 @@ Hello team
   }
 
   it('adds a bulk template under templates/tasks/<KEY>/monthly_admin.json', async () => {
-    const sourceFile = join(sourceDir, 'puc.json');
-    await writeFile(sourceFile, buildBulkConfig('PUC-34'), 'utf-8');
+    const sourceFile = join(sourceDir, 'demo.json');
+    await writeFile(sourceFile, buildBulkConfig('DEMO-34'), 'utf-8');
 
-    const result = await handleAddBulkTemplate(configDir, sourceFile, 'puc');
+    const result = await handleAddBulkTemplate(configDir, sourceFile, 'demo');
 
-    expect(result.id).toBe('PUC');
-    expect(result.destination).toContain('/templates/tasks/PUC/monthly_admin.json');
+    expect(result.id).toBe('DEMO');
+    expect(result.destination).toContain('/templates/tasks/DEMO/monthly_admin.json');
 
     const written = await readFile(result.destination, 'utf-8');
-    expect(JSON.parse(written)).toMatchObject({ epic_key: 'PUC-34' });
+    expect(JSON.parse(written)).toMatchObject({ epic_key: 'DEMO-34' });
   });
 
   it('rejects bulk templates with invalid JSON', async () => {
@@ -186,7 +186,7 @@ Hello team
     await writeFile(sourceFile, '{ not json', 'utf-8');
 
     await expect(
-      handleAddBulkTemplate(configDir, sourceFile, 'PUC'),
+      handleAddBulkTemplate(configDir, sourceFile, 'DEMO'),
     ).rejects.toThrow(/Invalid JSON/);
   });
 
@@ -199,13 +199,13 @@ Hello team
     );
 
     await expect(
-      handleAddBulkTemplate(configDir, sourceFile, 'PUC'),
+      handleAddBulkTemplate(configDir, sourceFile, 'DEMO'),
     ).rejects.toThrow(/Invalid bulk config/);
   });
 
   it('rejects invalid project keys', async () => {
-    const sourceFile = join(sourceDir, 'puc.json');
-    await writeFile(sourceFile, buildBulkConfig('PUC-34'), 'utf-8');
+    const sourceFile = join(sourceDir, 'demo.json');
+    await writeFile(sourceFile, buildBulkConfig('DEMO-34'), 'utf-8');
 
     await expect(
       handleAddBulkTemplate(configDir, sourceFile, '123-bad'),
@@ -213,45 +213,45 @@ Hello team
   });
 
   it('lists bulk templates alongside comment and task templates', async () => {
-    const bulkSource = join(sourceDir, 'biel.json');
-    await writeFile(bulkSource, buildBulkConfig('BIEL-2'), 'utf-8');
-    await handleAddBulkTemplate(configDir, bulkSource, 'BIEL');
+    const bulkSource = join(sourceDir, 'demo.json');
+    await writeFile(bulkSource, buildBulkConfig('DEMO-2'), 'utf-8');
+    await handleAddBulkTemplate(configDir, bulkSource, 'DEMO');
 
     const rows = await handleListTemplates(configDir);
-    const bulkRow = rows.find((row) => row[0] === 'bulk' && row[1] === 'BIEL');
+    const bulkRow = rows.find((row) => row[0] === 'bulk' && row[1] === 'DEMO');
 
     expect(bulkRow).toBeDefined();
-    expect(bulkRow?.[4]).toContain('/templates/tasks/BIEL/monthly_admin.json');
+    expect(bulkRow?.[4]).toContain('/templates/tasks/DEMO/monthly_admin.json');
   });
 
   it('filters list to bulk templates only', async () => {
-    const bulkSource = join(sourceDir, 'cdm.json');
-    await writeFile(bulkSource, buildBulkConfig('CDM-1972'), 'utf-8');
-    await handleAddBulkTemplate(configDir, bulkSource, 'CDM');
+    const bulkSource = join(sourceDir, 'demo.json');
+    await writeFile(bulkSource, buildBulkConfig('DEMO-123'), 'utf-8');
+    await handleAddBulkTemplate(configDir, bulkSource, 'DEMO');
 
     const rows = await handleListTemplates(configDir, 'bulk');
     expect(rows.length).toBe(1);
     expect(rows[0]?.[0]).toBe('bulk');
-    expect(rows[0]?.[1]).toBe('CDM');
+    expect(rows[0]?.[1]).toBe('DEMO');
   });
 
   it('shows a bulk template by project key', async () => {
-    const bulkSource = join(sourceDir, 'rom.json');
-    await writeFile(bulkSource, buildBulkConfig('ROM-558'), 'utf-8');
-    await handleAddBulkTemplate(configDir, bulkSource, 'ROM');
+    const bulkSource = join(sourceDir, 'demo.json');
+    await writeFile(bulkSource, buildBulkConfig('DEMO-123'), 'utf-8');
+    await handleAddBulkTemplate(configDir, bulkSource, 'DEMO');
 
-    const result = await handleShowTemplate(configDir, 'bulk', 'rom');
+    const result = await handleShowTemplate(configDir, 'bulk', 'demo');
 
-    expect(result.filePath).toContain('/templates/tasks/ROM/monthly_admin.json');
-    expect(JSON.parse(result.content)).toMatchObject({ epic_key: 'ROM-558' });
+    expect(result.filePath).toContain('/templates/tasks/DEMO/monthly_admin.json');
+    expect(JSON.parse(result.content)).toMatchObject({ epic_key: 'DEMO-123' });
   });
 
   it('removes a bulk template and prunes the empty project directory', async () => {
-    const bulkSource = join(sourceDir, 'ves.json');
-    await writeFile(bulkSource, buildBulkConfig('VES-894'), 'utf-8');
-    const added = await handleAddBulkTemplate(configDir, bulkSource, 'VES');
+    const bulkSource = join(sourceDir, 'demo.json');
+    await writeFile(bulkSource, buildBulkConfig('DEMO-123'), 'utf-8');
+    const added = await handleAddBulkTemplate(configDir, bulkSource, 'DEMO');
 
-    await handleRemoveTemplate(configDir, 'bulk', 'ves');
+    await handleRemoveTemplate(configDir, 'bulk', 'demo');
 
     await expect(readFile(added.destination, 'utf-8')).rejects.toThrow();
 

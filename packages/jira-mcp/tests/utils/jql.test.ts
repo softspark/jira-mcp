@@ -20,8 +20,8 @@ describe('escapeJql', () => {
   });
 
   it('leaves hyphens untouched (would become invalid \\- inside quotes)', () => {
-    expect(escapeJql('lukasz-krzemien@softspark.eu')).toBe(
-      'lukasz-krzemien@softspark.eu',
+    expect(escapeJql('demo-user@example.com')).toBe(
+      'demo-user@example.com',
     );
   });
 

@@ -73,15 +73,15 @@ throwaway project reports 0 vulnerabilities.
 
 ## Live checks before the release
 
-Run from the local source against `spyrosoftecommerce.atlassian.net`:
+Run from the local source against `example.atlassian.net`:
 
-- DEVOPS is `software`. None of the 37 configured projects is `service_desk`
-  (34 `software`, MPO `product_discovery`, WYC `business`).
-- `internal: true` on DEVOPS-49 answered `INVALID_INPUT` before any POST.
-- `GET /issue/DEVOPS-49/comment?expand=properties` carries a `properties`
+- DEMO is `software`. None of the 37 configured projects is `service_desk`
+  (34 `software`, DEMO2 `product_discovery`, DEMO3 `business`).
+- `internal: true` on DEMO-123 answered `INVALID_INPUT` before any POST.
+- `GET /issue/DEMO-123/comment?expand=properties` carries a `properties`
   array on every comment; without `expand` the field is absent. So the read
   path is real, even though no comment there had `sd.public.comment`.
-- A comment restricted to the DEVOPS role `Internal` was posted on DEVOPS-26 at
+- A comment restricted to the DEMO role `Internal` was posted on DEMO-124 at
   the maintainer's request. Jira stored
   `{type: role, value: Internal, identifier: Internal}`; the maintainer
   confirmed it was hidden and deleted it.

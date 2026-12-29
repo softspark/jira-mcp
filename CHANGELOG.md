@@ -422,7 +422,7 @@ moved into the package both servers bundle.
 
 - **Confluence space keys are no longer forced to uppercase** -- the validator applied
   Jira's project-key rule, which rejected real spaces: Confluence keeps the case a
-  space was created with (`DevOps`, `Puccini`, `MTPapp`) and personal space keys start
+  space was created with (`DevOps`, `DemoShop`, `DEMOapp`) and personal space keys start
   with `~`. Every one of those was rejected by `space add`.
 
 ## v1.12.0 -- Confluence support, split into two packages (2026-09-09)

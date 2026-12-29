@@ -184,7 +184,7 @@ Install a user template with CLI:
 ```bash
 jira-mcp template add comment ./my-status-update.md
 jira-mcp template add task ./my-bug-task.md
-jira-mcp template add bulk ./puc-monthly.json --project PUC
+jira-mcp template add bulk ./demo-monthly.json --project DEMO
 ```
 
 If `id` matches a built-in, the imported file becomes the active template globally. Bulk templates use the project key as the `id` and are stored under `~/.softspark/jira-mcp/templates/tasks/<KEY>/monthly_admin.json`.

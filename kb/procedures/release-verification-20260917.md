@@ -49,7 +49,7 @@ and the staging list named four files where a workspace release stages four
 ## Phase 6: push
 
 The global pre-push hook refused the first push: the active `gh` account was
-`lemspyrosoft` and the SoftSpark workspace requires `softspark`.
+`demo-user` and the SoftSpark workspace requires `softspark`.
 `gh auth switch --user softspark` and the same push went through. Main
 `171fbdf..5c559f6`, tag pushed by full ref.
 

@@ -44,7 +44,7 @@ afterEach(async () => {
 // ---------------------------------------------------------------------------
 
 const VALID_CONFIG = {
-  epic_key: 'BIEL-2',
+  epic_key: 'DEMO-2',
   tasks: [
     {
       summary: 'Task for {MONTH}',
@@ -60,13 +60,13 @@ const VALID_CONFIG = {
 function buildJiraConfig(): JiraConfig {
   return {
     projects: {
-      BIEL: {
-        url: 'https://biel.atlassian.net',
+      DEMO: {
+        url: 'https://example.atlassian.net',
         username: 'user@example.com',
         api_token: 'token123',
       },
     },
-    default_project: 'BIEL',
+    default_project: 'DEMO',
     credentials: {
       username: 'user@example.com',
       api_token: 'token123',
@@ -79,7 +79,7 @@ function buildMockResult(dryRun: boolean): BulkResult {
     results: [
       {
         summary: 'Task for 04.2026',
-        issue_key: dryRun ? null : 'BIEL-10',
+        issue_key: dryRun ? null : 'DEMO-10',
         action: dryRun ? 'preview' : 'created',
         error: null,
         url: null,
@@ -138,13 +138,13 @@ describe('resolveConfigPath', () => {
   });
 
   it('resolves a template reference from the templates directory', async () => {
-    const projectDir = join(templatesDir, 'biel');
+    const projectDir = join(templatesDir, 'demo');
     await mkdir(projectDir, { recursive: true });
     const configFile = join(projectDir, 'monthly_admin.json');
     await writeFile(configFile, JSON.stringify(VALID_CONFIG));
 
     const resolved = await resolveConfigPath(
-      'biel/monthly_admin',
+      'demo/monthly_admin',
       templatesDir,
     );
 
@@ -173,7 +173,7 @@ describe('handleCreate', () => {
     const createBulkCreator = deps.createBulkCreator!;
     const mockCreator = createBulkCreator(
       {} as never,
-      'BIEL',
+      'DEMO',
     ) as { execute: ReturnType<typeof vi.fn> };
     // The execute was called -- verify the first call had dry_run=true
     const executeCalls = mockCreator.execute.mock.calls;
@@ -254,12 +254,12 @@ describe('handleCreate', () => {
     const pool = mockCreatePool.mock.results[0]?.value as {
       getConnector: ReturnType<typeof vi.fn>;
     };
-    expect(pool.getConnector).toHaveBeenCalledWith('BIEL');
+    expect(pool.getConnector).toHaveBeenCalledWith('DEMO');
 
     // createBulkCreator should have received the project key
     expect(mockCreateBulk).toHaveBeenCalledWith(
       expect.anything(),
-      'BIEL',
+      'DEMO',
     );
   });
 

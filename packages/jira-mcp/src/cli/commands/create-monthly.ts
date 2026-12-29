@@ -11,8 +11,8 @@
  *
  * Directory structure:
  *   ~/.softspark/jira-mcp/templates/tasks/
- *     biel/monthly_admin.json
- *     e8a/monthly_admin.json
+ *     demo/monthly_admin.json
+ *     demo2/monthly_admin.json
  *
  * @module
  */

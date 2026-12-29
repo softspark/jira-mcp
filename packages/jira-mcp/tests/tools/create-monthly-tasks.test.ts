@@ -35,18 +35,18 @@ afterEach(async () => {
 function buildJiraConfig(): JiraConfig {
   return {
     projects: {
-      BIEL: {
-        url: 'https://biel.atlassian.net',
+      DEMO: {
+        url: 'https://example.atlassian.net',
         username: 'u@example.com',
         api_token: 'tok',
       },
-      E8A: {
-        url: 'https://e8a.atlassian.net',
+      DEMO2: {
+        url: 'https://example-2.atlassian.net',
         username: 'u@example.com',
         api_token: 'tok',
       },
     },
-    default_project: 'BIEL',
+    default_project: 'DEMO',
     credentials: { username: 'u@example.com', api_token: 'tok' },
   };
 }
@@ -56,7 +56,7 @@ function buildBulkResult(dryRun: boolean): BulkResult {
     results: [
       {
         summary: 'Prace administracyjne DevOps 04.2026',
-        issue_key: dryRun ? null : 'BIEL-100',
+        issue_key: dryRun ? null : 'DEMO-100',
         action: dryRun ? 'preview' : 'created',
         error: null,
         url: null,
@@ -108,8 +108,8 @@ function buildDeps(dryRun: boolean): CreateMonthlyDeps {
 
 describe('handleCreateMonthlyTasks', () => {
   it('returns a structured success payload with per-project summaries', async () => {
-    await writeConfig('biel', 'BIEL-2');
-    await writeConfig('e8a', 'E8A-5');
+    await writeConfig('demo', 'DEMO-2');
+    await writeConfig('demo2', 'DEMO2-5');
 
     const result = await handleCreateMonthlyTasks(
       {},
@@ -129,13 +129,13 @@ describe('handleCreateMonthlyTasks', () => {
 
     const configs = payload['configs'] as Array<Record<string, unknown>>;
     expect(configs).toHaveLength(2);
-    expect(configs[0]?.['project_key']).toBe('BIEL');
+    expect(configs[0]?.['project_key']).toBe('DEMO');
     expect(configs[0]?.['status']).toBe('success');
     expect(configs[0]?.['dry_run']).toBe(true);
   });
 
   it('passes execute=true through to the underlying handler', async () => {
-    await writeConfig('biel', 'BIEL-2');
+    await writeConfig('demo', 'DEMO-2');
 
     const deps = buildDeps(false);
     const result = await handleCreateMonthlyTasks(
@@ -156,11 +156,11 @@ describe('handleCreateMonthlyTasks', () => {
   });
 
   it('respects --project filter (case-insensitive)', async () => {
-    await writeConfig('biel', 'BIEL-2');
-    await writeConfig('e8a', 'E8A-5');
+    await writeConfig('demo', 'DEMO-2');
+    await writeConfig('demo2', 'DEMO2-5');
 
     const result = await handleCreateMonthlyTasks(
-      { project: 'biel' },
+      { project: 'demo' },
       { createMonthlyDeps: buildDeps(true) },
     );
 
@@ -170,7 +170,7 @@ describe('handleCreateMonthlyTasks', () => {
 
     expect(payload['total_processed']).toBe(1);
     const configs = payload['configs'] as Array<Record<string, unknown>>;
-    expect(configs[0]?.['project_key']).toBe('BIEL');
+    expect(configs[0]?.['project_key']).toBe('DEMO');
   });
 
   it('returns an empty configs payload when no templates exist', async () => {
@@ -193,7 +193,7 @@ describe('handleCreateMonthlyTasks', () => {
     await mkdir(dir, { recursive: true });
     await writeFile(
       join(dir, 'monthly_admin.json'),
-      JSON.stringify({ epic_key: 'BIEL-2', tasks: [] }),
+      JSON.stringify({ epic_key: 'DEMO-2', tasks: [] }),
     );
 
     const result = await handleCreateMonthlyTasks(

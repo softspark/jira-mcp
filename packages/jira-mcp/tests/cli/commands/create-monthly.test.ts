@@ -62,18 +62,18 @@ function buildValidConfig(epicKey: string): object {
 function buildJiraConfig(): JiraConfig {
   return {
     projects: {
-      BIEL: {
-        url: 'https://biel.atlassian.net',
+      DEMO: {
+        url: 'https://example.atlassian.net',
         username: 'user@example.com',
         api_token: 'token123',
       },
-      E8A: {
-        url: 'https://e8a.atlassian.net',
+      DEMO2: {
+        url: 'https://example-2.atlassian.net',
         username: 'user@example.com',
         api_token: 'token123',
       },
     },
-    default_project: 'BIEL',
+    default_project: 'DEMO',
     credentials: {
       username: 'user@example.com',
       api_token: 'token123',
@@ -86,7 +86,7 @@ function buildMockResult(dryRun: boolean): BulkResult {
     results: [
       {
         summary: 'Monthly task for 04.2026',
-        issue_key: dryRun ? null : 'BIEL-10',
+        issue_key: dryRun ? null : 'DEMO-10',
         action: dryRun ? 'preview' : 'created',
         error: null,
         url: null,
@@ -135,24 +135,24 @@ function buildDeps(overrides?: Partial<CreateMonthlyDeps>): CreateMonthlyDeps {
 
 describe('discoverMonthlyConfigs', () => {
   it('discovers all monthly_admin.json files', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
-    await createTemplateConfig('e8a', 'E8A-5');
+    await createTemplateConfig('demo', 'DEMO-2');
+    await createTemplateConfig('demo2', 'DEMO2-5');
 
     const configs = await discoverMonthlyConfigs(undefined, templatesDir);
 
     expect(configs).toHaveLength(2);
-    expect(configs[0]?.projectKey).toBe('BIEL');
-    expect(configs[1]?.projectKey).toBe('E8A');
+    expect(configs[0]?.projectKey).toBe('DEMO');
+    expect(configs[1]?.projectKey).toBe('DEMO2');
   });
 
   it('filters by --project key (case-insensitive)', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
-    await createTemplateConfig('e8a', 'E8A-5');
+    await createTemplateConfig('demo', 'DEMO-2');
+    await createTemplateConfig('demo2', 'DEMO2-5');
 
-    const configs = await discoverMonthlyConfigs('biel', templatesDir);
+    const configs = await discoverMonthlyConfigs('demo', templatesDir);
 
     expect(configs).toHaveLength(1);
-    expect(configs[0]?.projectKey).toBe('BIEL');
+    expect(configs[0]?.projectKey).toBe('DEMO');
   });
 
   it('returns empty array when templates directory does not exist', async () => {
@@ -164,14 +164,14 @@ describe('discoverMonthlyConfigs', () => {
   });
 
   it('skips directories without monthly_admin.json', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
+    await createTemplateConfig('demo', 'DEMO-2');
     // Create a directory without a monthly_admin.json
     await mkdir(join(templatesDir, 'empty-project'), { recursive: true });
 
     const configs = await discoverMonthlyConfigs(undefined, templatesDir);
 
     expect(configs).toHaveLength(1);
-    expect(configs[0]?.projectKey).toBe('BIEL');
+    expect(configs[0]?.projectKey).toBe('DEMO');
   });
 
   it('returns sorted by project key', async () => {
@@ -192,8 +192,8 @@ describe('discoverMonthlyConfigs', () => {
 
 describe('handleCreateMonthly', () => {
   it('processes each discovered config', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
-    await createTemplateConfig('e8a', 'E8A-5');
+    await createTemplateConfig('demo', 'DEMO-2');
+    await createTemplateConfig('demo2', 'DEMO2-5');
 
     const deps = buildDeps();
     const result = await handleCreateMonthly({}, deps);
@@ -213,13 +213,13 @@ describe('handleCreateMonthly', () => {
   });
 
   it('reports errors per config without aborting the batch', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
+    await createTemplateConfig('demo', 'DEMO-2');
 
-    // Write an invalid config for e8a
-    const e8aDir = join(templatesDir, 'e8a');
-    await mkdir(e8aDir, { recursive: true });
+    // Write an invalid config for demo2
+    const demo2Dir = join(templatesDir, 'demo2');
+    await mkdir(demo2Dir, { recursive: true });
     await writeFile(
-      join(e8aDir, 'monthly_admin.json'),
+      join(demo2Dir, 'monthly_admin.json'),
       JSON.stringify({ epic_key: 'bad', tasks: [] }),
     );
 
@@ -230,33 +230,33 @@ describe('handleCreateMonthly', () => {
     expect(result.totalFailed).toBe(1);
 
     const failedConfig = result.configs.find(
-      (c) => c.projectKey === 'E8A',
+      (c) => c.projectKey === 'DEMO2',
     );
     expect(failedConfig?.error).toBeDefined();
 
     const successConfig = result.configs.find(
-      (c) => c.projectKey === 'BIEL',
+      (c) => c.projectKey === 'DEMO',
     );
     expect(successConfig?.result).toBeDefined();
     expect(successConfig?.error).toBeUndefined();
   });
 
   it('filters by --project option', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
-    await createTemplateConfig('e8a', 'E8A-5');
+    await createTemplateConfig('demo', 'DEMO-2');
+    await createTemplateConfig('demo2', 'DEMO2-5');
 
     const deps = buildDeps();
     const result = await handleCreateMonthly(
-      { project: 'BIEL' },
+      { project: 'DEMO' },
       deps,
     );
 
     expect(result.totalProcessed).toBe(1);
-    expect(result.configs[0]?.projectKey).toBe('BIEL');
+    expect(result.configs[0]?.projectKey).toBe('DEMO');
   });
 
   it('applies --execute flag to each config', async () => {
-    await createTemplateConfig('biel', 'BIEL-2');
+    await createTemplateConfig('demo', 'DEMO-2');
 
     const mockExecute = vi.fn().mockResolvedValue(buildMockResult(false));
     const deps = buildDeps({

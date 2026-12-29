@@ -69,7 +69,7 @@ the `smoke-test` label as an audit trail rather than deleted.
 ### Phase 4b detail
 
 Run against the published binary and the live DevOps space
-(`spyrosoftecommerce.atlassian.net`), page 769523713:
+(`example.atlassian.net`), page 769523713:
 
 | Step | Result |
 |---|---|

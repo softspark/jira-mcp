@@ -73,7 +73,7 @@ jira-mcp config add-project <KEY> <URL>
 
 | Argument | Description |
 |----------|-------------|
-| `KEY` | Uppercase project key (letters and digits, starts with letter). Example: `PROJ`, `E8A` |
+| `KEY` | Uppercase project key (letters and digits, starts with letter). Example: `PROJ`, `DEMO2` |
 | `URL` | Jira instance URL, must start with `https://` |
 
 ```bash
@@ -313,7 +313,7 @@ jira-mcp template add bulk <source-file> --project <KEY>
 ```bash
 jira-mcp template add comment ./my-status-update.md
 jira-mcp template add task ./bug-task.md
-jira-mcp template add bulk ./puc-monthly.json --project PUC
+jira-mcp template add bulk ./demo-monthly.json --project DEMO
 ```
 
 ### `template list`
@@ -419,9 +419,9 @@ Expected directory structure:
 
 ```
 ~/.softspark/jira-mcp/templates/tasks/
-  biel/
+  demo/
     monthly_admin.json
-  e8a/
+  demo2/
     monthly_admin.json
 ```
 
@@ -430,7 +430,7 @@ Expected directory structure:
 jira-mcp create-monthly
 
 # Execute for a single project
-jira-mcp create-monthly --project E8A --execute
+jira-mcp create-monthly --project DEMO2 --execute
 
 # Execute all
 jira-mcp create-monthly --execute
