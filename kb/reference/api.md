@@ -827,7 +827,7 @@ List Tempo worklogs in a date range. The whole match is fetched and summed, so `
       "task_key": "DEMO-37",
       "summary": "Rotate the backup keys",
       "project_key": "DEMO",
-      "user": { "account_id": "5b10ac8d82e05b22cc7d4ef5", "display_name": "Ann Kowalska", "email": "ann@example.com" },
+      "user": { "account_id": "000000000000000000000001", "display_name": "Ann Kowalska", "email": "ann@example.com" },
       "date": "2026-09-02",
       "start_time": "09:00:00",
       "time_spent": "2h",
@@ -840,7 +840,7 @@ List Tempo worklogs in a date range. The whole match is fetched and summed, so `
       "task_key": "DEMO-41",
       "summary": "Monthly patching",
       "project_key": "DEMO",
-      "user": { "account_id": "5b10ac8d82e05b22cc7d4ef5", "display_name": "Ann Kowalska", "email": "ann@example.com" },
+      "user": { "account_id": "000000000000000000000001", "display_name": "Ann Kowalska", "email": "ann@example.com" },
       "date": "2026-09-03",
       "start_time": null,
       "time_spent": "1h 30m",
@@ -986,7 +986,7 @@ Upload one local file to a task (`POST /rest/api/3/issue/{key}/attachments`, mul
       "size": 48213,
       "created": "2026-10-25T21:02:11.000+0200",
       "author": "dev@example.com",
-      "content_url": "https://site.atlassian.net/rest/api/3/attachment/content/10432"
+      "content_url": "https://example.atlassian.net/rest/api/3/attachment/content/10432"
     }
   ],
   "message": "Attached 'bug.png' to DEMO-123"
@@ -1025,7 +1025,7 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
       "size": 48213,
       "created": "2026-10-25T21:02:11.000+0200",
       "author": "dev@example.com",
-      "content_url": "https://site.atlassian.net/rest/api/3/attachment/content/10432"
+      "content_url": "https://example.atlassian.net/rest/api/3/attachment/content/10432"
     }
   ],
   "message": "Found 1 attachment(s) on DEMO-123"

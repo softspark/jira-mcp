@@ -192,7 +192,7 @@ workflowCache.getProjectWorkflow("PROJ")
     "https://example.atlassian.net": {
       "users": [
         {
-          "account_id": "5b10ac8d82e05b22cc7d4ef5",
+          "account_id": "000000000000000000000001",
           "email": "user@example.com",
           "display_name": "John Doe",
           "active": true

@@ -92,7 +92,7 @@ jira-mcp config add-project PROJ https://your-org.atlassian.net
 Rules for project keys:
 - Uppercase letters and digits only
 - Must start with a letter
-- Examples: `PROJ`, `DEMO`, `TEAM2`
+- Examples: `PROJ`, `DEMO2`, `TEAM2`
 
 The first project added automatically becomes the default project.
 
