@@ -77,13 +77,13 @@ driven over stdio JSON-RPC.
 | 1 Install | `jira-mcp` and `confluence-mcp` at 1.16.0, global npm bin, no `MISSING` or `INVALID` |
 | 2 CLI | `--help` lists every subcommand; `config list-projects` shows KAN, `pl` |
 | 3 Server | `serverInfo` 1.16.0; the 21 tool names equal the ones in `definitions.ts` |
-| 4 Live Jira (KAN) | KAN-14 created, read, updated, commented twice, moved to `W toku`, reassigned and unassigned, 15m logged, synced, read from cache, found by search, moved to `Gotowe` |
-| 4 New fields | `get_task_details`, `read_cached_tasks` and `search_tasks` all returned `creator` and `reporter` for KAN-14 |
+| 4 Live Jira (KAN) | KAN-130 created, read, updated, commented twice, moved to `W toku`, reassigned and unassigned, 15m logged, synced, read from cache, found by search, moved to `Gotowe` |
+| 4 New fields | `get_task_details`, `read_cached_tasks` and `search_tasks` all returned `creator` and `reporter` for KAN-130 |
 | 4b Live Confluence (DemoShop) | space language and format, templates, search, page read as markdown and as storage, comments, labels, attachments: all OK |
 | 4b.6 Markup guard | markdown `update_page` on "DemoShop Home" refused with `MARKUP_LOSS_REFUSED`; the page stayed at version 29 |
 | 4b.8 Inline anchor | text not on the page refused, no comment created |
 | 5 Supply chain | provenance and signatures verified, see above |
-| 6 Cleanup | KAN-14 left in `Gotowe` with the `smoke-test` label; both binaries kept installed |
+| 6 Cleanup | KAN-130 left in `Gotowe` with the `smoke-test` label; both binaries kept installed |
 
 ### Not run
 

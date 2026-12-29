@@ -672,7 +672,7 @@ Two things the literal commands above get wrong on the real instance:
 ## Verification on 2026-11-06 (1.19.0)
 
 Published 1.19.0 (user mentions via `@email` and `[~accountid:ID]`, reads
-that keep the account id). Full run on KAN-17, including the mention checks
+that keep the account id). Full run on KAN-160, including the mention checks
 added to Step 4.6; Confluence read-only on DemoShop. A notification to another
 user is still unverified, KAN has one account. See
 [the executed record](release-verification-20261106.md).

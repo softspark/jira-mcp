@@ -80,7 +80,7 @@ files, plus `rules/confluence-mcp.md`, were then checked to name all 31 live too
 names. `validate_counts.py` checks the Jira tool count only; the Confluence side
 has no equivalent guard.
 
-## Phase 4: live Jira, KAN-9
+## Phase 4: live Jira, KAN-120
 
 `get_project_language(KAN)` returns `pl` from the project entry.
 `list_comment_templates` returns 16: the eight Polish overrides and the eight
@@ -93,17 +93,17 @@ Three were diffed against the shipped originals before the run and were
 byte-identical, and the file count was unchanged after it. The command is
 repeatable on an installation that already has the templates.
 
-KAN-9 was created, commented, transitioned, time-logged and deleted:
+KAN-120 was created, commented, transitioned, time-logged and deleted:
 
 | Step | Result |
 |---|---|
-| `create_task` | KAN-9, 1h estimate, labels `test` and `post-release` |
-| `add_templated_comment` (`status-update`) | comment 10210, rendered Polish: "Aktualizacja statusu", "Zrobione", "Następne kroki", "Blokery" |
+| `create_task` | KAN-120, 1h estimate, labels `test` and `post-release` |
+| `add_templated_comment` (`status-update`) | comment 12345, rendered Polish: "Aktualizacja statusu", "Zrobione", "Następne kroki", "Blokery" |
 | `get_task_statuses` | Polish workflow: `Do zrobienia`, `W toku`, `In Review`, `Gotowe` |
-| `log_task_time` 45m | worklog 10200 |
+| `log_task_time` 45m | worklog 12346 |
 | `update_task_status` to `W toku`, then `Gotowe` | both applied |
 | `get_task_time_tracking` | 1h estimate, 45m spent, 15m remaining |
-| `sync_tasks` / `search_tasks` / `get_task_details` | 5 synced, JQL found KAN-9, details returned `language: pl` |
+| `sync_tasks` / `search_tasks` / `get_task_details` | 5 synced, JQL found KAN-120, details returned `language: pl` |
 | `delete_task` | deleted; the JQL search then returned 0 |
 
 The templated comment is the whole point of the release: the same `template_id`
@@ -154,7 +154,7 @@ Both binaries at 1.14.2, 8 locale files in the installed package, 19 Jira tools
 and 31 Confluence tools over stdio. `jira-mcp --help` names both locale commands,
 `confluence-mcp --help` names `space set-format`.
 
-KAN-10 created, commented with the `deployment-note` template (Polish:
+KAN-121 created, commented with the `deployment-note` template (Polish:
 "Notatka z wdrożenia", "Zmiany", "Plan wycofania", "Co obserwować"),
 transitioned, time-logged 20m against a 30m estimate, then deleted; the JQL
 search returned 0 afterwards. Confluence: DemoShop still reports `storage`,
@@ -185,7 +185,7 @@ the tarball answered 200 on the first attempt, so the seven-minute propagation
 lag on 1.14.2 was a one-off.
 
 Post-release run: both binaries at 1.14.3, 8 locale files installed, 19 and 31
-tools over stdio, both help listings intact. KAN-11 created, commented with the
+tools over stdio, both help listings intact. KAN-122 created, commented with the
 Polish `status-update` template, time-logged, transitioned and deleted. DemoShop
 still reports `storage`, page 123456789 still at version 18, markdown write still
 refused.
@@ -236,7 +236,7 @@ for the same underlying reason.
 ### Post-release run
 
 Both binaries at 1.14.4, CHANGELOG.md present in the installed package, 8 locale
-files, 19 and 31 tools over stdio, both help listings intact. KAN-12 created,
+files, 19 and 31 tools over stdio, both help listings intact. KAN-123 created,
 commented with the Polish `bug-report` template, time-logged 25m against 30m,
 transitioned and deleted. DemoShop still `storage`, page 123456789 still at version
 18, markdown write still refused. Tarballs answered 200 on the first attempt.
@@ -260,7 +260,7 @@ and Create GitHub Release had already shown green. A broken watch is not a broke
 run; check the run's own conclusion before reacting to it.
 
 Post-release run: both binaries at 1.14.5, 8 locale files, 19 and 31 tools over
-stdio, both help listings intact. KAN-13 created, commented with the Polish
+stdio, both help listings intact. KAN-124 created, commented with the Polish
 `deployment-note` template, time-logged 15m against 20m, transitioned and
 deleted. DemoShop still `storage`, page 123456789 still at version 18, markdown
 write still refused.

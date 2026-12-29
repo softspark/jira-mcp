@@ -111,14 +111,14 @@ Against the globally installed 1.16.1 binaries, over stdio JSON-RPC.
 |---|---|
 | 1 Install | both binaries at 1.16.1, no `MISSING` or `INVALID` |
 | 3 Server | `serverInfo` 1.16.1; the 21 tool names equal `definitions.ts` |
-| 4 Live Jira (KAN) | KAN-15 created, read, updated, commented twice, moved to `W toku`, reassigned and unassigned, 15m logged, synced with the explicit JQL, read from cache, found by search, moved to `Gotowe` |
+| 4 Live Jira (KAN) | KAN-140 created, read, updated, commented twice, moved to `W toku`, reassigned and unassigned, 15m logged, synced with the explicit JQL, read from cache, found by search, moved to `Gotowe` |
 | 4 Error codes | `update_task` with no fields and `log_task_time` with `2d` answered `INVALID_INPUT`; a template without variables answered `TEMPLATE_MISSING_VAR`; `template_id` plus `markdown` answered `INVALID_INPUT` |
-| 4 No side effects | after the four rejected calls KAN-15 still had exactly the 2 comments the run had added |
+| 4 No side effects | after the four rejected calls KAN-140 still had exactly the 2 comments the run had added |
 | 4b Live Confluence (DemoShop) | space format, search, page read, comments, labels, attachments: all OK |
 | 4b Refusals | markdown `update_page` answered `MARKUP_LOSS_REFUSED`, an empty `update_page` and an empty `add_page_labels` answered `INVALID_INPUT`, a missing anchor answered `ANCHOR_NOT_FOUND` |
 | 4b No side effects | "DemoShop Home" stayed at version 29 with 0 comments and 0 labels |
 | 5 Supply chain | see above |
-| 6 Cleanup | KAN-15 left in `Gotowe` with the `smoke-test` label; both binaries kept installed |
+| 6 Cleanup | KAN-140 left in `Gotowe` with the `smoke-test` label; both binaries kept installed |
 
 Step 4b.7's write half was skipped again, for the reason given in the
 [1.16.0 record](release-verification-20260918.md#not-run).

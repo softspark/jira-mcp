@@ -58,12 +58,12 @@ Run in full for the first time since 1.6.0. All seven phases passed.
 | 1 Install | both binaries installed globally at 1.13.0 |
 | 2 CLI | `--help` clean, KAN listed with language `pl` |
 | 3 MCP server | 19 Jira tools, 31 Confluence tools over stdio |
-| 4 Live Jira API | KAN-8, all 15 steps |
+| 4 Live Jira API | KAN-110, all 15 steps |
 | 4b Live Confluence API | DemoShop space, 9 of 10 steps; see below |
 | 5 Supply-chain | provenance and signatures verified |
-| 6 Cleanup | KAN-8 moved to Gotowe, both binaries kept installed |
+| 6 Cleanup | KAN-110 moved to Gotowe, both binaries kept installed |
 
-`KAN-8` follows the convention set by KAN-1, KAN-2 and KAN-7: left in Done with
+`KAN-110` follows the convention set by KAN-101, KAN-102 and KAN-103: left in Done with
 the `smoke-test` label as an audit trail rather than deleted.
 
 ### Phase 4b detail
@@ -118,7 +118,7 @@ carrying macros, and that the page's version number does not move.
 
 All three are fixed in `sop-post-release-testing.md`.
 
-## What inspecting KAN-8 exposed
+## What inspecting KAN-110 exposed
 
 The task itself is correct. Markdown reached Jira as real ADF structure: the
 plain comment became an `h2` heading, a paragraph with a bold mark and a

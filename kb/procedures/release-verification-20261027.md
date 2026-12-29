@@ -106,7 +106,7 @@ Against the globally installed 1.18.0 binaries, over stdio JSON-RPC.
 
 ### Phase 4 on KAN
 
-KAN-16, all steps passed: created, read, updated, commented in markdown and
+KAN-150, all steps passed: created, read, updated, commented in markdown and
 from `status-update`, moved to `W toku`, reassigned and unassigned, 15m logged,
 synced with the explicit JQL, read from cache with `creator` and `reporter`,
 found by search, moved to `Gotowe`.
@@ -120,9 +120,9 @@ New in 1.18.0, on the same task:
 | `log_task_time` with the same `visibility` | stored |
 | `get_task_details` read-back | 3 comments; only the third restricted; all `internal: false` |
 
-The first script run created KAN-16 and then stopped: it read `task_key` from
+The first script run created KAN-150 and then stopped: it read `task_key` from
 the `create_task` result, which answers `issue_key`. The second run reused
-KAN-16 instead of creating a duplicate. KAN-16 is left in `Gotowe` with the
+KAN-150 instead of creating a duplicate. KAN-150 is left in `Gotowe` with the
 `smoke-test` label and two 15m worklogs.
 
 Step 4b.7's write half was skipped: the default space is a client's.

@@ -49,12 +49,12 @@ session's own MCP server was still the 1.18.2 binary).
 | 1 Install | both binaries at 1.19.0 |
 | 2 CLI | `--help` ok; `list-projects` shows KAN, `pl` |
 | 3 Server | Jira 23 tools, Confluence 31; startup clean |
-| 4 Live Jira (KAN) | KAN-17, 4.1 to 4.15 all passed; status names from `get_task_statuses` (`W toku`, `Gotowe`) |
+| 4 Live Jira (KAN) | KAN-160, 4.1 to 4.15 all passed; status names from `get_task_statuses` (`W toku`, `Gotowe`) |
 | 4b Live Confluence (DemoShop) | 4b.1 to 4b.9 ok on page 987654321: `MARKUP_LOSS_REFUSED` with version 2 unchanged; `ANCHOR_NOT_FOUND`; explicit `body_format: markdown` overrides the storage space. 4b.7 write skipped, the default space is a client's |
 | 5 Supply chain | `PROVENANCE OK` on both; 3 registry signatures, 2 attestations verified |
-| 6 Cleanup | KAN-17 in `Gotowe` with the `smoke-test` and `updated` labels, one 15m worklog |
+| 6 Cleanup | KAN-160 in `Gotowe` with the `smoke-test` and `updated` labels, one 15m worklog |
 
-### Mentions on KAN-17
+### Mentions on KAN-160
 
 | Call | Result |
 |---|---|
