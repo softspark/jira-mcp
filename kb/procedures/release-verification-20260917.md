@@ -105,7 +105,7 @@ touched by a smoke test.
 
 ## Outstanding
 
-- Phase 4 and 4b against KAN and DevOps from a configured machine.
+- Phase 4 and 4b against KAN and DemoShop from a configured machine.
 - A live Tempo call. Nothing in this release has hit `api.tempo.io`; the
   request shapes (`GET /4/worklogs` with repeated `issueId`/`projectId`,
   `GET /4/worklogs/user/{accountId}`) follow the v4 documentation and are

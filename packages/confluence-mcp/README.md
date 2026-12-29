@@ -75,7 +75,7 @@ Register it alongside the Jira server:
 | `confluence-mcp space set-language <key> <lang>` | Set the content language for a space |
 | `confluence-mcp space set-format <key> <format>` | Set the body format for a space (`markdown` or `storage`) |
 
-Space keys keep the case Confluence stored them with: `DevOps` is not `DEVOPS`. Personal space keys start with `~`.
+Space keys keep the case Confluence stored them with: `DemoShop` is not `DEMOSHOP`. Personal space keys start with `~`.
 
 ## Confluence tools
 
@@ -132,9 +132,9 @@ Confluence stores pages as **storage format**: XHTML carrying macros (`info`/`no
 Set the format per space, once:
 
 ```bash
-confluence-mcp space set-format DevOps storage    # pages are Confluence XHTML
-confluence-mcp space set-format DOCS   markdown   # pages are markdown (default)
-confluence-mcp space list                         # shows the format column
+confluence-mcp space set-format DemoShop storage    # pages are Confluence XHTML
+confluence-mcp space set-format DOCS     markdown   # pages are markdown (default)
+confluence-mcp space list                           # shows the format column
 ```
 
 In config.json, per space or as a global default:
@@ -142,8 +142,8 @@ In config.json, per space or as a global default:
 ```json
 {
   "spaces": {
-    "DevOps": { "url": "https://your-site.atlassian.net", "format": "storage" },
-    "DOCS":   { "url": "https://your-site.atlassian.net" }
+    "DemoShop": { "url": "https://your-site.atlassian.net", "format": "storage" },
+    "DOCS":     { "url": "https://your-site.atlassian.net" }
   },
   "default_format": "markdown"
 }

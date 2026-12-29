@@ -803,7 +803,7 @@ List Tempo worklogs in a date range. The whole match is fetched and summed, so `
 {
   "from": "2026-09-01",
   "to": "2026-09-30",
-  "project_key": "DEVOPS",
+  "project_key": "DEMO",
   "user_email": "ann@example.com"
 }
 ```
@@ -815,7 +815,7 @@ List Tempo worklogs in a date range. The whole match is fetched and summed, so `
   "success": true,
   "from": "2026-09-01",
   "to": "2026-09-30",
-  "filters": { "project_key": "DEVOPS", "task_key": null, "user_email": "ann@example.com" },
+  "filters": { "project_key": "DEMO", "task_key": null, "user_email": "ann@example.com" },
   "count": 2,
   "total_available": 2,
   "truncated": false,
@@ -824,9 +824,9 @@ List Tempo worklogs in a date range. The whole match is fetched and summed, so `
   "worklogs": [
     {
       "worklog_id": "50123",
-      "task_key": "DEVOPS-37",
+      "task_key": "DEMO-37",
       "summary": "Rotate the backup keys",
-      "project_key": "DEVOPS",
+      "project_key": "DEMO",
       "user": { "account_id": "5b10ac8d82e05b22cc7d4ef5", "display_name": "Ann Kowalska", "email": "ann@example.com" },
       "date": "2026-09-02",
       "start_time": "09:00:00",
@@ -837,9 +837,9 @@ List Tempo worklogs in a date range. The whole match is fetched and summed, so `
     },
     {
       "worklog_id": "50140",
-      "task_key": "DEVOPS-41",
+      "task_key": "DEMO-41",
       "summary": "Monthly patching",
-      "project_key": "DEVOPS",
+      "project_key": "DEMO",
       "user": { "account_id": "5b10ac8d82e05b22cc7d4ef5", "display_name": "Ann Kowalska", "email": "ann@example.com" },
       "date": "2026-09-03",
       "start_time": null,
@@ -880,7 +880,7 @@ Common shapes: `["user"]` for hours per person, `["user", "task"]` for what each
 {
   "from": "2026-09-01",
   "to": "2026-09-30",
-  "project_key": "DEVOPS",
+  "project_key": "DEMO",
   "group_by": ["user", "task"]
 }
 ```
@@ -893,7 +893,7 @@ Common shapes: `["user"]` for hours per person, `["user", "task"]` for what each
   "from": "2026-09-01",
   "to": "2026-09-30",
   "group_by": ["user", "task"],
-  "filters": { "project_key": "DEVOPS", "task_key": null, "user_email": null },
+  "filters": { "project_key": "DEMO", "task_key": null, "user_email": null },
   "total_time_spent": "5h 30m",
   "total_hours": 5.5,
   "total_seconds": 19800,
@@ -903,7 +903,7 @@ Common shapes: `["user"]` for hours per person, `["user", "task"]` for what each
     {
       "user": "Ann Kowalska",
       "user_email": "ann@example.com",
-      "task": "DEVOPS-37",
+      "task": "DEMO-37",
       "summary": "Rotate the backup keys",
       "time_spent": "2h",
       "hours": 2,
@@ -914,7 +914,7 @@ Common shapes: `["user"]` for hours per person, `["user", "task"]` for what each
     {
       "user": "Bob Nowak",
       "user_email": null,
-      "task": "DEVOPS-40",
+      "task": "DEMO-40",
       "summary": "Upgrade the runners",
       "time_spent": "2h",
       "hours": 2,
@@ -925,7 +925,7 @@ Common shapes: `["user"]` for hours per person, `["user", "task"]` for what each
     {
       "user": "Ann Kowalska",
       "user_email": "ann@example.com",
-      "task": "DEVOPS-41",
+      "task": "DEMO-41",
       "summary": "Monthly patching",
       "time_spent": "1h 30m",
       "hours": 1.5,

@@ -6,7 +6,7 @@
  * `@email` mentions in Jira markdown.
  *
  * ADF mentions carry an account id, which an agent rarely knows. This lets
- * it write `@jan.kowalski@firma.pl` instead: each address is looked up once
+ * it write `@jan.kowalski@example.com` instead: each address is looked up once
  * and rewritten to the `[~accountid:ID]` form that `markdownToAdf` turns
  * into a mention node. Code spans and fenced blocks are left alone, and
  * `\@` escapes a literal address.

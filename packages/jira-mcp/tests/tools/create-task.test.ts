@@ -109,7 +109,7 @@ describe('handleCreateTask', () => {
     });
 
     await handleCreateTask(
-      { project_key: 'PROJ', summary: 'Mention', description: 'cc @jan@firma.pl' },
+      { project_key: 'PROJ', summary: 'Mention', description: 'cc @jan@example.com' },
       {
         pool: asPool(pool),
         cacheManager: asCacheManager(cache),
@@ -117,7 +117,7 @@ describe('handleCreateTask', () => {
       },
     );
 
-    expect(connector.findUser).toHaveBeenCalledWith('jan@firma.pl');
+    expect(connector.findUser).toHaveBeenCalledWith('jan@example.com');
     const fields = connector.createIssue.mock.calls[0][0] as {
       description: { content: Array<{ content: unknown[] }> };
     };

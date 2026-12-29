@@ -6,7 +6,7 @@ tags: [release, verification, post-release-testing, creator, reporter]
 version: "1.16.0"
 created: "2026-09-18"
 last_updated: "2026-09-18"
-description: "Executed record of the 1.16.0 release (creator and reporter on every task read): gates, publish verification, a 6 minute registry propagation, and the full post-release run against KAN and DevOps."
+description: "Executed record of the 1.16.0 release (creator and reporter on every task read): gates, publish verification, a 6 minute registry propagation, and the full post-release run against KAN and DemoShop."
 ---
 
 # Release verification: 1.16.0
@@ -79,15 +79,15 @@ driven over stdio JSON-RPC.
 | 3 Server | `serverInfo` 1.16.0; the 21 tool names equal the ones in `definitions.ts` |
 | 4 Live Jira (KAN) | KAN-14 created, read, updated, commented twice, moved to `W toku`, reassigned and unassigned, 15m logged, synced, read from cache, found by search, moved to `Gotowe` |
 | 4 New fields | `get_task_details`, `read_cached_tasks` and `search_tasks` all returned `creator` and `reporter` for KAN-14 |
-| 4b Live Confluence (DevOps) | space language and format, templates, search, page read as markdown and as storage, comments, labels, attachments: all OK |
-| 4b.6 Markup guard | markdown `update_page` on "DevOps Home" refused with `MARKUP_LOSS_REFUSED`; the page stayed at version 29 |
+| 4b Live Confluence (DemoShop) | space language and format, templates, search, page read as markdown and as storage, comments, labels, attachments: all OK |
+| 4b.6 Markup guard | markdown `update_page` on "DemoShop Home" refused with `MARKUP_LOSS_REFUSED`; the page stayed at version 29 |
 | 4b.8 Inline anchor | text not on the page refused, no comment created |
 | 5 Supply chain | provenance and signatures verified, see above |
 | 6 Cleanup | KAN-14 left in `Gotowe` with the `smoke-test` label; both binaries kept installed |
 
 ### Not run
 
-Step 4b.7's write half (`add_page_comment`) was skipped. DevOps is a working
+Step 4b.7's write half (`add_page_comment`) was skipped. DemoShop is a working
 space, not a sandbox, a new comment notifies the page's watchers, and the
 Confluence bundle in this release is 1.15.0's plus a version string. The read
 half (`get_page_comments`) ran.

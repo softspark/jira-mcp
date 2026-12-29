@@ -345,7 +345,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
       properties: {
         project_key: {
           type: 'string',
-          description: 'Project key (e.g. "DEVOPS"). Determines which Jira instance to use.',
+          description: 'Project key (e.g. "DEMO"). Determines which Jira instance to use.',
         },
         summary: {
           type: 'string',
@@ -422,7 +422,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
       properties: {
         project_key: {
           type: 'string',
-          description: 'Project key (e.g. "DEVOPS"). Inferred from task key prefix.',
+          description: 'Project key (e.g. "DEMO"). Inferred from task key prefix.',
         },
       },
       required: ['project_key'],
@@ -437,7 +437,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
       properties: {
         task_key: {
           type: 'string',
-          description: 'Task key (e.g. "DEVOPS-37"). Project is inferred from the key prefix.',
+          description: 'Task key (e.g. "DEMO-37"). Project is inferred from the key prefix.',
         },
         summary: {
           type: 'string',
@@ -534,11 +534,11 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
         project_key: {
           type: 'string',
           description:
-            'Restrict to one project (e.g. "DEVOPS"). Also selects the Jira instance. Defaults to the configured default project for routing only.',
+            'Restrict to one project (e.g. "DEMO"). Also selects the Jira instance. Defaults to the configured default project for routing only.',
         },
         task_key: {
           type: 'string',
-          description: 'Restrict to one task (e.g. "DEVOPS-37").',
+          description: 'Restrict to one task (e.g. "DEMO-37").',
         },
         user_email: {
           type: 'string',
@@ -577,11 +577,11 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
         project_key: {
           type: 'string',
           description:
-            'Restrict to one project (e.g. "DEVOPS"). Also selects the Jira instance.',
+            'Restrict to one project (e.g. "DEMO"). Also selects the Jira instance.',
         },
         task_key: {
           type: 'string',
-          description: 'Restrict to one task (e.g. "DEVOPS-37").',
+          description: 'Restrict to one task (e.g. "DEMO-37").',
         },
         user_email: {
           type: 'string',

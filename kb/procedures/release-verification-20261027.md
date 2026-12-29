@@ -6,7 +6,7 @@ tags: [release, verification, post-release-testing, visibility, internal-notes, 
 version: "1.18.2"
 created: "2026-10-27"
 last_updated: "2026-10-27"
-description: "Executed record of 1.18.0 (comment and worklog visibility, Service Management internal notes, the default_comment setting), the 1.18.1 docs patch for get_page's hasStorageMarkup, and the 1.18.2 patch that shows the comment audience in the approval hook and fixes the hook URL: gates, publish verification, live checks against DevOps, the KAN outage that delayed Phase 4, and the full run against KAN once it was back."
+description: "Executed record of 1.18.0 (comment and worklog visibility, Service Management internal notes, the default_comment setting), the 1.18.1 docs patch for get_page's hasStorageMarkup, and the 1.18.2 patch that shows the comment audience in the approval hook and fixes the hook URL: gates, publish verification, live checks against DemoShop, the KAN outage that delayed Phase 4, and the full run against KAN once it was back."
 ---
 
 # Release verification: 1.18.0, 1.18.1 and 1.18.2
@@ -101,7 +101,7 @@ Against the globally installed 1.18.0 binaries, over stdio JSON-RPC.
 | 2 CLI | `--help` lists both new commands; `list-projects` shows the `SD COMMENTS` column |
 | 3 Server | 23 tools, equal to `definitions.ts`; `add_task_comment` has `visibility` and `internal`, `log_task_time` has `visibility` |
 | 4 Live Jira (KAN) | first attempt blocked: softspark.atlassian.net answered 503, subscription deactivated. Run after the maintainer reactivated it, see below |
-| 4b Live Confluence (DevOps) | 4b.1, 4b.3 to 4b.9 ok; `MARKUP_LOSS_REFUSED` with the page version unchanged; `ANCHOR_NOT_FOUND` on a missing anchor. 4b.2 checked with `all_formats: true` only |
+| 4b Live Confluence (DemoShop) | 4b.1, 4b.3 to 4b.9 ok; `MARKUP_LOSS_REFUSED` with the page version unchanged; `ANCHOR_NOT_FOUND` on a missing anchor. 4b.2 checked with `all_formats: true` only |
 | 5 Supply chain | `PROVENANCE OK` on both; `npm audit signatures`: 3 registry signatures, 2 attestations verified |
 
 ### Phase 4 on KAN
@@ -150,7 +150,7 @@ the description to the returned field. Released as 1.18.1.
 | Publish run 40488765807 | green in 44s; both packages on npm with provenance; GitHub Release created |
 | 1 Install | both binaries at 1.18.1 |
 | 3 Server | Jira: 23 tools, the 1.18.0 refusals still answer `INVALID_INPUT` and write nothing. Confluence: 31 tools; the `get_page` description names `page.hasStorageMarkup` |
-| 4b Live Confluence (DevOps) | 4b.1 to 4b.9 as in 1.18.0; the page read carries `hasStorageMarkup: true` and no `has_storage_markup` |
+| 4b Live Confluence (DemoShop) | 4b.1 to 4b.9 as in 1.18.0; the page read carries `hasStorageMarkup: true` and no `has_storage_markup` |
 | 5 Supply chain | `PROVENANCE OK` on both; 3 registry signatures, 2 attestations verified |
 
 The release script ran from the maintainer's shell: in the agent session the

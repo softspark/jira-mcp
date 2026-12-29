@@ -6,7 +6,7 @@ tags: [release, verification, post-release-testing, templates, locales]
 version: "1.14.1"
 created: "2026-09-09"
 last_updated: "2026-09-09"
-description: "Executed record of the 1.14.0 release, the 1.14.1 patch it needed, and the full post-release test run against KAN and DevOps."
+description: "Executed record of the 1.14.0 release, the 1.14.1 patch it needed, and the full post-release test run against KAN and DemoShop."
 ---
 
 # Release verification: 1.14.0 and 1.14.1
@@ -110,13 +110,13 @@ The templated comment is the whole point of the release: the same `template_id`
 that produced English before now produces Polish, with the variable names
 unchanged.
 
-## Phase 4b: live Confluence, DevOps
+## Phase 4b: live Confluence, DemoShop
 
-`get_space_language(DevOps)` returns `en` and `body_format: storage`.
+`get_space_language(DemoShop)` returns `en` and `body_format: storage`.
 `list_page_templates` filters to the storage format and offers `decision-record`.
 `search_pages(text="runbook")` returns real pages.
 
-`get_page(769523713)` reads Cloudflare Proxy On/Off at version 18, body starting
+`get_page(123456789)` reads a how-to page at version 18, body starting
 with `<ac:structured-macro`. `update_page` with a markdown `content` on that page
 was refused with `MARKUP_LOSS_REFUSED` and the page stayed at version 18. The
 guard still protects a macro-bearing page.
@@ -157,8 +157,8 @@ and 31 Confluence tools over stdio. `jira-mcp --help` names both locale commands
 KAN-10 created, commented with the `deployment-note` template (Polish:
 "Notatka z wdrożenia", "Zmiany", "Plan wycofania", "Co obserwować"),
 transitioned, time-logged 20m against a 30m estimate, then deleted; the JQL
-search returned 0 afterwards. Confluence: DevOps still reports `storage`,
-page 769523713 still reads at version 18, and a markdown write was still
+search returned 0 afterwards. Confluence: DemoShop still reports `storage`,
+page 123456789 still reads at version 18, and a markdown write was still
 refused with `MARKUP_LOSS_REFUSED`.
 
 ## 1.14.3
@@ -186,8 +186,8 @@ lag on 1.14.2 was a one-off.
 
 Post-release run: both binaries at 1.14.3, 8 locale files installed, 19 and 31
 tools over stdio, both help listings intact. KAN-11 created, commented with the
-Polish `status-update` template, time-logged, transitioned and deleted. DevOps
-still reports `storage`, page 769523713 still at version 18, markdown write still
+Polish `status-update` template, time-logged, transitioned and deleted. DemoShop
+still reports `storage`, page 123456789 still at version 18, markdown write still
 refused.
 
 ## 1.14.4
@@ -238,7 +238,7 @@ for the same underlying reason.
 Both binaries at 1.14.4, CHANGELOG.md present in the installed package, 8 locale
 files, 19 and 31 tools over stdio, both help listings intact. KAN-12 created,
 commented with the Polish `bug-report` template, time-logged 25m against 30m,
-transitioned and deleted. DevOps still `storage`, page 769523713 still at version
+transitioned and deleted. DemoShop still `storage`, page 123456789 still at version
 18, markdown write still refused. Tarballs answered 200 on the first attempt.
 
 ## 1.14.5
@@ -262,7 +262,7 @@ run; check the run's own conclusion before reacting to it.
 Post-release run: both binaries at 1.14.5, 8 locale files, 19 and 31 tools over
 stdio, both help listings intact. KAN-13 created, commented with the Polish
 `deployment-note` template, time-logged 15m against 20m, transitioned and
-deleted. DevOps still `storage`, page 769523713 still at version 18, markdown
+deleted. DemoShop still `storage`, page 123456789 still at version 18, markdown
 write still refused.
 
 ## Outcome

@@ -6,7 +6,7 @@ tags: [release, verification, post-release-testing, mentions, adf, confluence]
 version: "1.19.0"
 created: "2026-11-06"
 last_updated: "2026-11-06"
-description: "Executed record of 1.19.0 (user mentions in Jira comments and descriptions via @email and [~accountid:ID], mention-preserving ADF reads in both servers): gates, publish verification, the full Phase 4 run on KAN with live mention checks, and the read-only Confluence run on DevOps."
+description: "Executed record of 1.19.0 (user mentions in Jira comments and descriptions via @email and [~accountid:ID], mention-preserving ADF reads in both servers): gates, publish verification, the full Phase 4 run on KAN with live mention checks, and the read-only Confluence run on DemoShop."
 ---
 
 # Release verification: 1.19.0
@@ -50,7 +50,7 @@ session's own MCP server was still the 1.18.2 binary).
 | 2 CLI | `--help` ok; `list-projects` shows KAN, `pl` |
 | 3 Server | Jira 23 tools, Confluence 31; startup clean |
 | 4 Live Jira (KAN) | KAN-17, 4.1 to 4.15 all passed; status names from `get_task_statuses` (`W toku`, `Gotowe`) |
-| 4b Live Confluence (DevOps) | 4b.1 to 4b.9 ok on page 978092034: `MARKUP_LOSS_REFUSED` with version 2 unchanged; `ANCHOR_NOT_FOUND`; explicit `body_format: markdown` overrides the storage space. 4b.7 write skipped, the default space is a client's |
+| 4b Live Confluence (DemoShop) | 4b.1 to 4b.9 ok on page 987654321: `MARKUP_LOSS_REFUSED` with version 2 unchanged; `ANCHOR_NOT_FOUND`; explicit `body_format: markdown` overrides the storage space. 4b.7 write skipped, the default space is a client's |
 | 5 Supply chain | `PROVENANCE OK` on both; 3 registry signatures, 2 attestations verified |
 | 6 Cleanup | KAN-17 in `Gotowe` with the `smoke-test` and `updated` labels, one 15m worklog |
 
@@ -58,7 +58,7 @@ session's own MCP server was still the 1.18.2 binary).
 
 | Call | Result |
 |---|---|
-| `update_task` description with `@biuro@softspark.eu` | stored as a mention; read back as `[@softspark|~accountid:557058:a23561fb-...]` |
+| `update_task` description with `@biuro@softspark.eu` | stored as a mention; read back as `[@softspark|~accountid:...]` |
 | `add_task_comment` with `@biuro@softspark.eu` and the same address in backticks | first one a mention, Jira filled `text: "@softspark"`; the code span stayed text |
 | `add_task_comment` with an unknown address | `User not found for email: ...`, code `JIRA_CONNECTION`; no comment created |
 | `add_task_comment` pasting `[@softspark|~accountid:...]` from the read | stored as the same mention |

@@ -29,14 +29,14 @@ describe('handleUpdateTask', () => {
   it('updates description with ADF conversion', async () => {
     const deps = makeDeps();
     const result = await handleUpdateTask(
-      { task_key: 'DEVOPS-37', description: '## New heading\n\nNew paragraph' },
+      { task_key: 'DEMO-37', description: '## New heading\n\nNew paragraph' },
       deps,
     );
 
-    expect(result.content[0]?.text).toContain('Updated DEVOPS-37');
+    expect(result.content[0]?.text).toContain('Updated DEMO-37');
     const connector = (deps.pool.getConnector as ReturnType<typeof vi.fn>).mock.results[0]?.value;
     expect(connector.updateIssue).toHaveBeenCalledWith(
-      'DEVOPS-37',
+      'DEMO-37',
       expect.objectContaining({
         description: expect.objectContaining({ type: 'doc', version: 1 }),
       }),
@@ -53,11 +53,11 @@ describe('handleUpdateTask', () => {
     });
 
     await handleUpdateTask(
-      { task_key: 'PROJ-1', description: 'Owner: @jan@firma.pl' },
+      { task_key: 'PROJ-1', description: 'Owner: @jan@example.com' },
       deps,
     );
 
-    expect(connector.findUser).toHaveBeenCalledWith('jan@firma.pl');
+    expect(connector.findUser).toHaveBeenCalledWith('jan@example.com');
     const fields = connector.updateIssue.mock.calls[0]?.[1] as {
       description: { content: Array<{ content: unknown[] }> };
     };

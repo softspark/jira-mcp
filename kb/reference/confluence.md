@@ -181,8 +181,8 @@ Which representation a space uses is a standing property of that space, not a pe
 
 ```json
 "spaces": {
-  "DevOps": { "url": "https://site.atlassian.net", "format": "storage" },
-  "DOCS":   { "url": "https://site.atlassian.net" }
+  "DemoShop": { "url": "https://site.atlassian.net", "format": "storage" },
+  "DOCS":     { "url": "https://site.atlassian.net" }
 },
 "default_format": "markdown"
 ```

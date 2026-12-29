@@ -6,7 +6,7 @@ tags: [release, verification, post-release-testing, error-codes, invalid-input]
 version: "1.16.1"
 created: "2026-09-18"
 last_updated: "2026-09-18"
-description: "Executed record of the 1.16.1 patch (argument checks answer INVALID_INPUT instead of UNKNOWN_ERROR): what the new guard test caught, a raw NUL byte that hid a source file from grep and git, gates, publish verification and the full post-release run against KAN and DevOps."
+description: "Executed record of the 1.16.1 patch (argument checks answer INVALID_INPUT instead of UNKNOWN_ERROR): what the new guard test caught, a raw NUL byte that hid a source file from grep and git, gates, publish verification and the full post-release run against KAN and DemoShop."
 ---
 
 # Release verification: 1.16.1
@@ -87,7 +87,7 @@ how the README went out in 1.16.0 saying 1093 tests when there were 1102. This
 run used `--full`.
 
 Before the release commit the locally built servers were driven over stdio
-against KAN and DevOps with eight calls built to be rejected. Each answered the
+against KAN and DemoShop with eight calls built to be rejected. Each answered the
 expected code and none wrote anything.
 
 ## Phase 7: publish verification
@@ -114,9 +114,9 @@ Against the globally installed 1.16.1 binaries, over stdio JSON-RPC.
 | 4 Live Jira (KAN) | KAN-15 created, read, updated, commented twice, moved to `W toku`, reassigned and unassigned, 15m logged, synced with the explicit JQL, read from cache, found by search, moved to `Gotowe` |
 | 4 Error codes | `update_task` with no fields and `log_task_time` with `2d` answered `INVALID_INPUT`; a template without variables answered `TEMPLATE_MISSING_VAR`; `template_id` plus `markdown` answered `INVALID_INPUT` |
 | 4 No side effects | after the four rejected calls KAN-15 still had exactly the 2 comments the run had added |
-| 4b Live Confluence (DevOps) | space format, search, page read, comments, labels, attachments: all OK |
+| 4b Live Confluence (DemoShop) | space format, search, page read, comments, labels, attachments: all OK |
 | 4b Refusals | markdown `update_page` answered `MARKUP_LOSS_REFUSED`, an empty `update_page` and an empty `add_page_labels` answered `INVALID_INPUT`, a missing anchor answered `ANCHOR_NOT_FOUND` |
-| 4b No side effects | "DevOps Home" stayed at version 29 with 0 comments and 0 labels |
+| 4b No side effects | "DemoShop Home" stayed at version 29 with 0 comments and 0 labels |
 | 5 Supply chain | see above |
 | 6 Cleanup | KAN-15 left in `Gotowe` with the `smoke-test` label; both binaries kept installed |
 

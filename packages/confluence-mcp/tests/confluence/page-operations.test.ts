@@ -298,7 +298,7 @@ describe('PageOperations', () => {
   });
 
   describe('storage markup guard', () => {
-    /** A page body shaped like the real DevOps space: macros and page links. */
+    /** A page body shaped like a real storage space: macros and page links. */
     const STORAGE_WITH_MACROS =
       '<ac:structured-macro ac:name="info"><ac:rich-text-body><p>Careful</p></ac:rich-text-body></ac:structured-macro>' +
       '<p><ac:link><ri:page ri:content-title="Other"/></ac:link></p>';

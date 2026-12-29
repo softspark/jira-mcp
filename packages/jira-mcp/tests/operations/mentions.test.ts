@@ -31,17 +31,17 @@ function fakeDirectory(ids: Record<string, string>) {
 
 describe('resolveEmailMentions', () => {
   it('rewrites @email to [~accountid:ID]', async () => {
-    const findUser = fakeDirectory({ 'jan@firma.pl': 'acc-jan' });
+    const findUser = fakeDirectory({ 'jan@example.com': 'acc-jan' });
 
-    const result = await resolveEmailMentions('Cześć @jan@firma.pl, zerknij.', findUser);
+    const result = await resolveEmailMentions('Cześć @jan@example.com, zerknij.', findUser);
 
     expect(result).toBe('Cześć [~accountid:acc-jan], zerknij.');
   });
 
   it('looks each address up once, case-insensitively', async () => {
-    const findUser = fakeDirectory({ 'jan@firma.pl': 'acc-jan' });
+    const findUser = fakeDirectory({ 'jan@example.com': 'acc-jan' });
 
-    const result = await resolveEmailMentions('@jan@firma.pl and @Jan@Firma.PL', findUser);
+    const result = await resolveEmailMentions('@jan@example.com and @Jan@Example.COM', findUser);
 
     expect(result).toBe('[~accountid:acc-jan] and [~accountid:acc-jan]');
     expect(findUser).toHaveBeenCalledOnce();
@@ -49,29 +49,29 @@ describe('resolveEmailMentions', () => {
 
   it('makes no lookup when there is nothing to resolve', async () => {
     const findUser = fakeDirectory({});
-    const plain = 'mail jan@firma.pl or ping @team';
+    const plain = 'mail jan@example.com or ping @team';
 
     expect(await resolveEmailMentions(plain, findUser)).toBe(plain);
     expect(findUser).not.toHaveBeenCalled();
   });
 
   it('skips inline code, fenced blocks and escaped \\@', async () => {
-    const findUser = fakeDirectory({ 'jan@firma.pl': 'acc-jan' });
+    const findUser = fakeDirectory({ 'jan@example.com': 'acc-jan' });
     const markdown = [
-      '`@jan@firma.pl` and \\@jan@firma.pl',
+      '`@jan@example.com` and \\@jan@example.com',
       '```',
-      'git log --author=@jan@firma.pl',
+      'git log --author=@jan@example.com',
       '```',
-      'tail @jan@firma.pl.',
+      'tail @jan@example.com.',
     ].join('\n');
 
     const result = await resolveEmailMentions(markdown, findUser);
 
     expect(result).toBe(
       [
-        '`@jan@firma.pl` and \\@jan@firma.pl',
+        '`@jan@example.com` and \\@jan@example.com',
         '```',
-        'git log --author=@jan@firma.pl',
+        'git log --author=@jan@example.com',
         '```',
         'tail [~accountid:acc-jan].',
       ].join('\n'),
@@ -81,8 +81,8 @@ describe('resolveEmailMentions', () => {
   it('fails instead of posting when an address is unknown', async () => {
     const findUser = fakeDirectory({});
 
-    await expect(resolveEmailMentions('hi @ghost@firma.pl', findUser)).rejects.toThrow(
-      /User not found for email: ghost@firma.pl/,
+    await expect(resolveEmailMentions('hi @ghost@example.com', findUser)).rejects.toThrow(
+      /User not found for email: ghost@example.com/,
     );
   });
 });
@@ -102,9 +102,9 @@ describe('TaskOperations.addComment mentions', () => {
     });
     const ops = new TaskOperations(asConnector(connector), asCacheManager(createMockCacheManager()));
 
-    await ops.addComment('PROJ-1', 'Hi @jan@firma.pl and [~accountid:acc-ola]');
+    await ops.addComment('PROJ-1', 'Hi @jan@example.com and [~accountid:acc-ola]');
 
-    expect(connector.findUser).toHaveBeenCalledWith('jan@firma.pl');
+    expect(connector.findUser).toHaveBeenCalledWith('jan@example.com');
     const body = connector.addComment.mock.calls[0]?.[1] as {
       content: Array<{ content: unknown[] }>;
     };
@@ -118,10 +118,10 @@ describe('TaskOperations.addComment mentions', () => {
 
   it('posts nothing when a mentioned address is unknown', async () => {
     const connector = createMockConnector();
-    connector.findUser.mockRejectedValue(new JiraConnectionError('User not found for email: x@y.pl'));
+    connector.findUser.mockRejectedValue(new JiraConnectionError('User not found for email: x@example.com'));
     const ops = new TaskOperations(asConnector(connector), asCacheManager(createMockCacheManager()));
 
-    await expect(ops.addComment('PROJ-1', 'Hi @x@y.pl')).rejects.toThrow(/User not found/);
+    await expect(ops.addComment('PROJ-1', 'Hi @x@example.com')).rejects.toThrow(/User not found/);
     expect(connector.addComment).not.toHaveBeenCalled();
   });
 });

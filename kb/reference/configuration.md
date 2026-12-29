@@ -25,15 +25,15 @@ without reading credential contents. See the [audit reference](audit.md).
 ```json
 {
   "projects": {
-    "DEVOPS": { "url": "https://devops.atlassian.net", "language": "en" },
+    "DEMO": { "url": "https://example.atlassian.net", "language": "en" },
     "ADMIN": { "url": "https://admin.atlassian.net" }
   },
-  "default_project": "DEVOPS",
+  "default_project": "DEMO",
   "default_language": "pl"
 }
 ```
 
-In this example `DEVOPS` uses `"en"` and `ADMIN` inherits `"pl"` from `default_language`.
+In this example `DEMO` uses `"en"` and `ADMIN` inherits `"pl"` from `default_language`.
 
 **Fields**
 

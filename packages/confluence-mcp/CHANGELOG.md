@@ -327,7 +327,7 @@ README. `templates-system/` and `hooks/` are byte-identical.
   error body, which `tar` reports as `Unrecognized archive format`, looking like
   a corrupt package when nothing is corrupt.
 - **The executed record of the 1.14.0, 1.14.1 and 1.14.2 releases**, including
-  the post-release runs against KAN and the DevOps space.
+  the post-release runs against KAN and the DemoShop space.
 
 ### Fixed
 
@@ -422,7 +422,7 @@ moved into the package both servers bundle.
 
 - **Confluence space keys are no longer forced to uppercase** -- the validator applied
   Jira's project-key rule, which rejected real spaces: Confluence keeps the case a
-  space was created with (`DevOps`, `DemoShop`, `DEMOapp`) and personal space keys start
+  space was created with (`DemoShop`, `DemoDocs`, `DEMOapp`) and personal space keys start
   with `~`. Every one of those was rejected by `space add`.
 
 ## v1.12.0 -- Confluence support, split into two packages (2026-09-09)

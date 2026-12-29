@@ -673,7 +673,7 @@ Two things the literal commands above get wrong on the real instance:
 
 Published 1.19.0 (user mentions via `@email` and `[~accountid:ID]`, reads
 that keep the account id). Full run on KAN-17, including the mention checks
-added to Step 4.6; Confluence read-only on DevOps. A notification to another
+added to Step 4.6; Confluence read-only on DemoShop. A notification to another
 user is still unverified, KAN has one account. See
 [the executed record](release-verification-20261106.md).
 
@@ -693,7 +693,7 @@ Internal notes are still unverified on a real service project. See
 ## Verification on 2026-09-18 (1.16.0)
 
 Published 1.16.0 (`creator` and `reporter` on every task read). Full run
-against KAN and DevOps from a configured machine. It caught the step 4.13
+against KAN and DemoShop from a configured machine. It caught the step 4.13
 ordering problem fixed above: a default sync after the unassign in 4.10 finds
 nothing. See [the executed record](release-verification-20260918.md).
 

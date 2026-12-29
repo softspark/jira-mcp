@@ -59,7 +59,7 @@ Run in full for the first time since 1.6.0. All seven phases passed.
 | 2 CLI | `--help` clean, KAN listed with language `pl` |
 | 3 MCP server | 19 Jira tools, 31 Confluence tools over stdio |
 | 4 Live Jira API | KAN-8, all 15 steps |
-| 4b Live Confluence API | DevOps space, 9 of 10 steps; see below |
+| 4b Live Confluence API | DemoShop space, 9 of 10 steps; see below |
 | 5 Supply-chain | provenance and signatures verified |
 | 6 Cleanup | KAN-8 moved to Gotowe, both binaries kept installed |
 
@@ -68,8 +68,8 @@ the `smoke-test` label as an audit trail rather than deleted.
 
 ### Phase 4b detail
 
-Run against the published binary and the live DevOps space
-(`example.atlassian.net`), page 769523713:
+Run against the published binary and the live DemoShop space
+(`example.atlassian.net`), page 123456789:
 
 | Step | Result |
 |---|---|
@@ -85,7 +85,7 @@ Run against the published binary and the live DevOps space
 | 4b.10 cleanup | nothing to clean |
 
 **Step 4b.7's write was deliberately skipped.** The SOP allows one comment as
-the phase's only write, but DevOps is a live documentation space, not a
+the phase's only write, but DemoShop is a live documentation space, not a
 sandbox like KAN. Reading comments exercised the same code path without
 leaving an artifact on a page the team uses. A future run against a
 throwaway space should execute the write.

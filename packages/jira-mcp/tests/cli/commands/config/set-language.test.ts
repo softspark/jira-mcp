@@ -74,10 +74,10 @@ describe('handleSetProjectLanguage', () => {
       join(tempDir, 'config.json'),
       JSON.stringify({
         projects: {
-          DEVOPS: { url: 'https://devops.atlassian.net' },
+          DEMO: { url: 'https://example.atlassian.net' },
           ADMIN: { url: 'https://admin.atlassian.net' },
         },
-        default_project: 'DEVOPS',
+        default_project: 'DEMO',
       }),
     );
   });
@@ -87,13 +87,13 @@ describe('handleSetProjectLanguage', () => {
   });
 
   it('sets language for a specific project', async () => {
-    await handleSetProjectLanguage(tempDir, 'DEVOPS', 'en');
+    await handleSetProjectLanguage(tempDir, 'DEMO', 'en');
 
     const raw = await readFile(join(tempDir, 'config.json'), 'utf-8');
     const config = JSON.parse(raw) as {
       projects: Record<string, { url: string; language?: string }>;
     };
-    expect(config.projects['DEVOPS']?.language).toBe('en');
+    expect(config.projects['DEMO']?.language).toBe('en');
     expect(config.projects['ADMIN']?.language).toBeUndefined();
   });
 
@@ -105,7 +105,7 @@ describe('handleSetProjectLanguage', () => {
 
   it('rejects invalid language for project', async () => {
     await expect(
-      handleSetProjectLanguage(tempDir, 'DEVOPS', 'xx'),
+      handleSetProjectLanguage(tempDir, 'DEMO', 'xx'),
     ).rejects.toThrow('Invalid language "xx"');
   });
 });

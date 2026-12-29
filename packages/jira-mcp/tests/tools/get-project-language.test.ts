@@ -15,7 +15,7 @@ describe('handleGetProjectLanguage', () => {
   it('returns project-level language when set', async () => {
     const config = createMergedConfig({
       projects: {
-        DEVOPS: {
+        DEMO: {
           url: 'https://test.atlassian.net',
           username: 'u@test.com',
           api_token: 'tok',
@@ -26,7 +26,7 @@ describe('handleGetProjectLanguage', () => {
     });
 
     const result = await handleGetProjectLanguage(
-      { project_key: 'DEVOPS' },
+      { project_key: 'DEMO' },
       { config },
     );
 
