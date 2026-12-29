@@ -505,10 +505,10 @@ describe('markdownToAdf mentions', () => {
   });
 
   it('keeps a label as the fallback text and adds the @', () => {
-    expect(inlineNodes('[Jan Kowalski|~accountid:000000000000000000000001]')).toEqual([
+    expect(inlineNodes('[Jan Kowalski|~accountid:abc123abc123abc123abc123]')).toEqual([
       {
         type: 'mention',
-        attrs: { id: '000000000000000000000001', text: '@Jan Kowalski' },
+        attrs: { id: 'abc123abc123abc123abc123', text: '@Jan Kowalski' },
       },
     ]);
   });
