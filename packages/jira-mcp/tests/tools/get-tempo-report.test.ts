@@ -162,7 +162,8 @@ describe('handleGetTempoReport', () => {
     );
 
     expect(result.isError).toBe(true);
-    expect(parseResult(result)['error']).toContain("Unknown group_by value 'sprint'");
+    expect(parseResult(result)['error']).toContain('Unknown group_by value');
+    expect(parseResult(result)['error']).not.toContain('sprint');
     expect(parseResult(result)['code']).toBe('INVALID_INPUT');
     expect(pool.getTempoClient).not.toHaveBeenCalled();
   });
@@ -173,6 +174,6 @@ describe('handleGetTempoReport', () => {
     const result = await handleGetTempoReport(RANGE, { pool: asPool(pool), config });
 
     expect(result.isError).toBe(true);
-    expect(parseResult(result)['error']).toBe('Tempo down');
+    expect(parseResult(result)['error']).toBe('An unexpected error occurred.');
   });
 });

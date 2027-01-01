@@ -8,6 +8,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
+import { InvalidInputError } from '@softspark/atlassian-mcp-core';
 import { handleLogTaskTime } from '../../src/tools/log-task-time';
 import {
   createMockInstancePool,
@@ -91,7 +92,7 @@ describe('handleLogTaskTime', () => {
     const { TaskOperations } = await import('../../src/operations/task-operations');
     vi.mocked(TaskOperations).mockImplementation(function (this: Record<string, unknown>) {
       this.logTime = vi.fn().mockRejectedValue(
-        new Error("Invalid time format: 'abc'"),
+        new InvalidInputError("Invalid time format: 'abc'"),
       );
     });
 
@@ -102,6 +103,7 @@ describe('handleLogTaskTime', () => {
 
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
+    expect(parsed['code']).toBe('INVALID_INPUT');
     expect(parsed['error']).toContain('Invalid time format');
   });
 

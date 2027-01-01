@@ -65,6 +65,6 @@ describe('handleSyncTasks', () => {
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
     expect(parsed['success']).toBe(false);
-    expect(parsed['error']).toBe('Network timeout');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
   });
 });

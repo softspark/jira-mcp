@@ -45,7 +45,7 @@ ls -la $JIRA_CONFIG_PATH
 
 **Symptoms:**
 ```
-JiraAuthenticationError: Authentication failed (401)
+JiraAuthenticationError: Authentication failed. Check the configured credentials.
 ```
 
 **Cause:** The API token or email in `credentials.json` is invalid or the token has been revoked.
@@ -69,7 +69,7 @@ JiraAuthenticationError: Authentication failed (401)
 
 **Symptoms:**
 ```
-JiraPermissionError: Insufficient permissions (403)
+JiraPermissionError: Permission denied. Check access to the requested resource.
 ```
 
 **Cause:** The authenticated user does not have the required role or project access for the requested operation.
@@ -245,20 +245,12 @@ See [multi-instance setup guide](../howto/multi-instance.md) for full configurat
 
 ---
 
-## Truncated API Error Messages
+## API errors without response details
 
-**Symptoms:**
-Error messages from Jira API end with `...`:
-```
-JiraConnectionError: Jira API error (400): {"errorMessages":["The value 'invalid' does not exist for the field...
-```
-
-**Cause:** Jira API error responses are truncated to 200 characters to prevent internal server details from leaking through MCP tool responses.
-
-**Resolution:** If you need the full error response for debugging, check the Jira API directly:
-```bash
-curl -u "user@example.com:API_TOKEN" "https://your-org.atlassian.net/rest/api/3/issue/PROJ-123"
-```
+For example, Jira can return `JiraConnectionError: Jira API error (400).`
+The connectors omit provider response bodies and request paths because they
+can contain private details. Check the tool arguments against the API
+reference. For a failed search, check the JQL in Jira.
 
 ---
 

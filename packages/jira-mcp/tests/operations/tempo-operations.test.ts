@@ -371,7 +371,7 @@ describe('assertGroupBy', () => {
 
   it('rejects an unknown dimension', () => {
     expect(() => assertGroupBy(['project', 'sprint'])).toThrow(
-      "Unknown group_by value 'sprint'",
+      'Unknown group_by value.',
     );
   });
 

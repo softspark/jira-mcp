@@ -8,6 +8,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
+import { OwnershipError } from '@softspark/atlassian-mcp-core';
 import { handleDeleteTask } from '../../src/tools/delete-task';
 import {
   createMockInstancePool,
@@ -63,7 +64,7 @@ describe('handleDeleteTask', () => {
 
     const { TaskOperations } = await import('../../src/operations/task-operations');
     vi.mocked(TaskOperations).mockImplementation(function (this: Record<string, unknown>) {
-      this.deleteTask = vi.fn().mockRejectedValue(new Error('Task PROJ-1 can only be deleted by its creator.'));
+      this.deleteTask = vi.fn().mockRejectedValue(new OwnershipError('Task PROJ-1 can only be deleted by its creator.'));
     });
 
     const result = await handleDeleteTask(
@@ -73,6 +74,7 @@ describe('handleDeleteTask', () => {
 
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
+    expect(parsed['code']).toBe('OWNERSHIP_REQUIRED');
     expect(parsed['error']).toBe('Task PROJ-1 can only be deleted by its creator.');
   });
 

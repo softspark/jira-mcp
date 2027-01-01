@@ -125,11 +125,13 @@ That unlocks `search_tempo_worklogs` and `get_tempo_report`. Without it every ot
 | `list_task_templates` | List available task templates for `create_task` | — |
 | `add_templated_comment` | Add comment using a template or raw markdown | `task_key`, `template_id?`, `variables?`, `markdown?`, `user_approved`, `visibility?`, `internal?` |
 | `create_task` | Create a new Jira issue with explicit fields or a task template | `project_key`, `summary?`, `template_id?`, `variables?`, `description?`, `assignee_email?`, `labels?`, `epic_key?`, `parent_key?`, `original_estimate?` |
-| `search_tasks` | Search Jira issues with JQL (no caching) | `jql`, `max_results?`, `project_key?` |
+| `search_tasks` | Search Jira issues with JQL without caching. Use a non-negative integer limit (default 50) | `jql`, `max_results?`, `project_key?` |
 | `search_tempo_worklogs` | List Tempo worklogs in a date range, issue keys and user names resolved | `from`, `to`, `project_key?`, `task_key?`, `user_email?`, `limit?` |
 | `get_tempo_report` | Sum Tempo hours by project, user and/or task | `from`, `to`, `group_by?`, `project_key?`, `task_key?`, `user_email?` |
 | `add_task_attachment` | Upload a local file (10 MB max) as an issue attachment | `task_key`, `file_path` (absolute), `filename?` |
 | `list_task_attachments` | List an issue's attachments (metadata only) | `task_key` |
+
+Pass labels as an array of strings and template variables as an object with string values. To unassign a task, omit `assignee_email` or pass an empty string. The server rejects `null`.
 
 ## Comment Templates
 
@@ -299,7 +301,7 @@ src/
 
 **Typed error hierarchy** -- 34 error classes with machine-readable codes. Every tool returns structured `{ success, error, code }` responses. No stack traces leak to MCP clients.
 
-**Strict TypeScript** -- `strict: true`, no `any`, `readonly` interfaces, Zod validation at all boundaries, 1255 tests across 93 test files.
+**Strict TypeScript** -- `strict: true`, no `any`, `readonly` interfaces, Zod validation at all boundaries, 1294 tests across 95 test files.
 
 ## Documentation
 

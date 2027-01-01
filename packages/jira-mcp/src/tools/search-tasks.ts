@@ -11,6 +11,8 @@
  * @module
  */
 
+import { z } from 'zod';
+import { parseToolArgs } from '@softspark/atlassian-mcp-core';
 import type { InstancePool } from '../connector/instance-pool.js';
 import type { JiraConfig } from '@softspark/atlassian-mcp-core';
 import type { ToolResult } from './helpers.js';
@@ -22,7 +24,7 @@ import { success, failure } from './helpers.js';
 
 export interface SearchTasksArgs {
   readonly jql: string;
-  readonly max_results?: number;
+  readonly max_results?: unknown;
   readonly project_key?: string;
 }
 
@@ -37,6 +39,10 @@ export interface SearchTasksDeps {
 
 /** Default maximum number of search results. */
 const DEFAULT_MAX_RESULTS = 50;
+
+const SearchLimit = z.object({
+  max_results: z.number().int().nonnegative().default(DEFAULT_MAX_RESULTS),
+});
 
 /** Fields to request in the search response. */
 const SEARCH_FIELDS: readonly string[] = [
@@ -67,9 +73,9 @@ export async function handleSearchTasks(
   deps: SearchTasksDeps,
 ): Promise<ToolResult> {
   try {
+    const { max_results: maxResults } = parseToolArgs(SearchLimit, args);
     const projectKey = args.project_key ?? deps.config.default_project;
     const connector = deps.pool.getConnector(projectKey);
-    const maxResults = args.max_results ?? DEFAULT_MAX_RESULTS;
 
     const issues = await connector.searchIssues(args.jql, SEARCH_FIELDS);
 

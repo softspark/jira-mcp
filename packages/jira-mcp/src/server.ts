@@ -22,6 +22,7 @@ import {
   CallToolRequestSchema,
 } from '@modelcontextprotocol/sdk/types.js';
 
+import { z } from 'zod';
 import { VERSION } from './version.js';
 import { loadConfig } from '@softspark/atlassian-mcp-core';
 import { InstancePool } from './connector/instance-pool.js';
@@ -33,6 +34,7 @@ import { failure, InvalidInputError } from '@softspark/atlassian-mcp-core';
 import { TOOL_DEFINITIONS } from './tools/definitions.js';
 import {
   asOptionalString,
+  parseToolArgs,
   requireString,
   asOptionalNumber,
   asOptionalStringArray,
@@ -180,8 +182,14 @@ export async function startServer(): Promise<void> {
 
   server.setRequestHandler(CallToolRequestSchema, async (request) => {
     const { name } = request.params;
-    const args = (request.params.arguments ?? {}) as Record<string, unknown>;
+    try {
+      return await routeTool(name, request.params.arguments ?? {});
+    } catch (error: unknown) {
+      return failure(error);
+    }
+  });
 
+  function routeTool(name: string, args: Record<string, unknown>) {
     switch (name) {
       case 'sync_tasks':
         return handleSyncTasks(
@@ -242,7 +250,7 @@ export async function startServer(): Promise<void> {
         return handleReassignTask(
           {
             task_key: requireString(args['task_key'], 'task_key'),
-            assignee_email: asOptionalString(args['assignee_email']),
+            ...parseToolArgs(z.object({ assignee_email: z.string().optional() }), args),
           },
           { pool, cacheManager },
         );
@@ -345,7 +353,7 @@ export async function startServer(): Promise<void> {
         return handleSearchTasks(
           {
             jql: requireString(args['jql'], 'jql'),
-            max_results: asOptionalNumber(args['max_results']),
+            max_results: args['max_results'],
             project_key: asOptionalString(args['project_key']),
           },
           { pool, config },
@@ -354,7 +362,10 @@ export async function startServer(): Promise<void> {
       case 'create_monthly_tasks':
         return handleCreateMonthlyTasks({
           execute: asOptionalBoolean(args['execute']),
-          project: asOptionalString(args['project']),
+          ...parseToolArgs(
+            z.object({ project: z.string().regex(/\S/, 'Expected a project key').optional() }),
+            args,
+          ),
         });
 
       case 'search_tempo_worklogs':
@@ -400,9 +411,9 @@ export async function startServer(): Promise<void> {
         );
 
       default:
-        return failure(new InvalidInputError(`Unknown tool: ${name}`));
+        return failure(new InvalidInputError('Unknown tool.'));
     }
-  });
+  }
 
   // 5. Connect via stdio
   const transport = new StdioServerTransport();
@@ -419,15 +430,10 @@ export async function startServer(): Promise<void> {
  * happens in the handler, where it can answer with a proper failure.
  */
 function asGroupBy(value: unknown): readonly string[] | undefined {
-  const list = asOptionalStringArray(value);
-  if (list !== undefined) {
-    return list;
+  if (typeof value !== 'string') {
+    return asOptionalStringArray(value);
   }
-  const text = asOptionalString(value);
-  if (text === undefined) {
-    return undefined;
-  }
-  return text
+  return value
     .split(',')
     .map((s) => s.trim())
     .filter((s) => s.length > 0);

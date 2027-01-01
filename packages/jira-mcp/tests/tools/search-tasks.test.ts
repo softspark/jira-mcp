@@ -54,6 +54,18 @@ describe('handleSearchTasks', () => {
     return { pool, connector, config };
   }
 
+  it.each([-1, 1.5, Infinity, NaN, Number.MAX_SAFE_INTEGER + 1])('rejects max_results %s before searching', async (max_results) => {
+    const { pool, connector, config } = setupDeps();
+
+    const result = await handleSearchTasks(
+      { jql: 'project = TEST', max_results },
+      { pool: asPool(pool), config },
+    );
+
+    expect(parseResult(result)['code']).toBe('INVALID_INPUT');
+    expect(connector.searchIssues).not.toHaveBeenCalled();
+  });
+
   it('returns search results', async () => {
     const { pool, connector, config } = setupDeps();
     connector.searchIssues.mockResolvedValue([
@@ -184,6 +196,6 @@ describe('handleSearchTasks', () => {
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
     expect(parsed['success']).toBe(false);
-    expect(parsed['error']).toBe('Invalid JQL');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
   });
 });

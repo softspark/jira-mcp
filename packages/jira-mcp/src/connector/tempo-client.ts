@@ -89,16 +89,16 @@ export interface TempoClientConfig {
 // ---------------------------------------------------------------------------
 
 /** Map a Tempo HTTP failure onto this package's error vocabulary. */
-function mapTempoError({ status, detail }: HttpFailure): Error {
+function mapTempoError({ status }: HttpFailure): Error {
   if (status === 401) {
     return new TempoAuthenticationError(
-      `Tempo rejected the API token: ${detail}`,
+      'Tempo authentication failed. Check the configured API token.',
     );
   }
   if (status === 403) {
-    return new TempoPermissionError(`Tempo permission denied: ${detail}`);
+    return new TempoPermissionError('Tempo permission denied. Check access to the requested resource.');
   }
-  return new TempoConnectionError(`Tempo API error (${status}): ${detail}`);
+  return new TempoConnectionError(`Tempo API error (${status}).`);
 }
 
 /**

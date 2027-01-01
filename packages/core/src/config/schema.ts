@@ -60,9 +60,11 @@ export const DEFAULT_COMMENT: CommentDefault = 'public';
 // config.json schemas
 // ---------------------------------------------------------------------------
 
+const HttpsUrlSchema = z.url({ protocol: /^https$/i, error: 'Expected an HTTPS URL' });
+
 /** Schema for a single project entry inside config.json. */
 export const ProjectConfigSchema = z.object({
-  url: z.string().url(),
+  url: HttpsUrlSchema,
   language: LanguageCodeSchema.optional(),
   default_comment: CommentDefaultSchema.optional(),
 });
@@ -101,7 +103,7 @@ export const DEFAULT_BODY_FORMAT: BodyFormat = 'markdown';
  * content written into that space.
  */
 export const SpaceConfigSchema = z.object({
-  url: z.string().url(),
+  url: HttpsUrlSchema,
   language: LanguageCodeSchema.optional(),
   format: BodyFormatSchema.optional(),
 });
@@ -129,7 +131,7 @@ export const ConfigFileSchema = z
     spaces: z.record(z.string(), SpaceConfigSchema).optional(),
     default_space: z.string().optional(),
     default_format: BodyFormatSchema.optional(),
-    tempo_api_url: z.string().url().optional(),
+    tempo_api_url: HttpsUrlSchema.optional(),
   })
   .refine((c) => c.default_project in c.projects, {
     message: 'default_project must reference a configured project',
@@ -180,7 +182,7 @@ export const CredentialsFileSchema = z.union([
 
 /** Schema for a fully-resolved Jira instance (project URL + credentials). */
 export const JiraInstanceConfigSchema = z.object({
-  url: z.string().url(),
+  url: HttpsUrlSchema,
   username: z.string().email(),
   api_token: z.string().min(1),
   language: LanguageCodeSchema,
@@ -195,12 +197,12 @@ export const JiraConfigSchema = z.object({
   default_project: z.string(),
   default_language: LanguageCodeSchema,
   credentials: SingleCredentialsSchema,
-  tempo_api_url: z.string().url(),
+  tempo_api_url: HttpsUrlSchema,
 });
 
 /** Schema for a fully-resolved Confluence space (site URL + credentials). */
 export const ConfluenceSpaceInstanceConfigSchema = z.object({
-  url: z.string().url(),
+  url: HttpsUrlSchema,
   username: z.string().email(),
   api_token: z.string().min(1),
   language: LanguageCodeSchema,

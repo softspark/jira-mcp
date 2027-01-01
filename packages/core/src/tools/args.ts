@@ -5,14 +5,13 @@
 /**
  * Argument extraction helpers for MCP tool dispatch.
  *
- * Each function converts an `unknown` argument value into a typed
- * result, returning `undefined` for optional params or throwing
- * for required params that are missing or have the wrong type.
+ * Optional collections may be omitted. Reject malformed collections before
+ * a handler can interpret them as missing.
  *
  * @module
  */
 
-import type { z } from 'zod';
+import { z } from 'zod';
 
 import { InvalidInputError } from '../errors/index.js';
 
@@ -71,10 +70,7 @@ export function asOptionalBoolean(value: unknown): boolean | undefined {
  * Extract an optional string array from an unknown value.
  */
 export function asOptionalStringArray(value: unknown): readonly string[] | undefined {
-  if (!Array.isArray(value)) {
-    return undefined;
-  }
-  return value.map((item) => String(item));
+  return parseToolArgs(z.array(z.string()).optional(), value);
 }
 
 /**
@@ -83,15 +79,9 @@ export function asOptionalStringArray(value: unknown): readonly string[] | undef
 export function asOptionalRecord(
   value: unknown,
 ): Readonly<Record<string, string>> | undefined {
-  if (value === null || value === undefined) {
-    return undefined;
+  const result = z.record(z.string(), z.string()).optional().safeParse(value);
+  if (!result.success) {
+    throw new InvalidInputError('Expected an object with string values for variables.');
   }
-  if (typeof value !== 'object' || Array.isArray(value)) {
-    return undefined;
-  }
-  const result: Record<string, string> = {};
-  for (const [k, v] of Object.entries(value as Record<string, unknown>)) {
-    result[k] = String(v);
-  }
-  return result;
+  return result.data;
 }

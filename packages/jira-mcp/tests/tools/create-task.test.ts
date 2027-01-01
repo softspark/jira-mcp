@@ -8,6 +8,9 @@
 
 import { describe, it, expect } from 'vitest';
 
+import { createMergedConfig } from '@softspark/atlassian-mcp-core/test-fixtures';
+import { InstancePool } from '../../src/connector/instance-pool.js';
+import { TaskTemplateRegistry } from '../../src/templates/task-registry.js';
 import { handleCreateTask } from '../../src/tools/create-task';
 import {
   createMockInstancePool,
@@ -190,25 +193,44 @@ describe('handleCreateTask', () => {
     expect(fields['customfield_10014']).toBe('PROJ-10');
   });
 
-  it('returns error when project_key connector lookup fails', async () => {
-    const { pool, cache, taskRegistry } = setupDeps();
-    pool.getConnector.mockImplementation(() => {
-      throw new Error("Project 'UNKNOWN' not found in configuration");
-    });
+  it('preserves the configuration error for an unknown project', async () => {
+    const { cache, taskRegistry } = setupDeps();
 
     const result = await handleCreateTask(
       { project_key: 'UNKNOWN', summary: 'Will fail' },
       {
-        pool: asPool(pool),
+        pool: new InstancePool(createMergedConfig()),
         cacheManager: asCacheManager(cache),
         taskTemplateRegistry: asTaskRegistry(taskRegistry),
       },
     );
 
     expect(result.isError).toBe(true);
-    const parsed = parseResult(result);
-    expect(parsed['success']).toBe(false);
-    expect(parsed['error']).toContain('UNKNOWN');
+    expect(parseResult(result)).toEqual({
+      success: false,
+      code: 'CONFIG_VALIDATION',
+      error: "Project 'UNKNOWN' not found in configuration",
+    });
+  });
+
+  it('preserves the template error before issue creation', async () => {
+    const { pool, cache, connector } = setupDeps();
+
+    const result = await handleCreateTask(
+      { project_key: 'PROJ', summary: '', template_id: 'missing-template' },
+      {
+        pool: asPool(pool),
+        cacheManager: asCacheManager(cache),
+        taskTemplateRegistry: new TaskTemplateRegistry(),
+      },
+    );
+
+    expect(parseResult(result)).toMatchObject({
+      success: false,
+      code: 'TEMPLATE_NOT_FOUND',
+      error: expect.stringContaining('missing-template'),
+    });
+    expect(connector.createIssue).not.toHaveBeenCalled();
   });
 
   it('returns error when createIssue throws', async () => {
@@ -226,7 +248,8 @@ describe('handleCreateTask', () => {
 
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
-    expect(parsed['error']).toBe('Permission denied');
+    expect(parsed['code']).toBe('UNKNOWN_ERROR');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
   });
 
   it('creates a task from a task template', async () => {

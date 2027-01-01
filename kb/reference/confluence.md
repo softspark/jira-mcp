@@ -153,6 +153,8 @@ Two things the API shape makes easy to get wrong, both handled in the connector:
 
 A write is followed by a read-back, because Confluence expands the set with implicit grants (page owner, space admins) that the caller never sent and should see.
 
+Supply each restriction list as an array of strings. An omitted list counts as empty. A malformed list, including `null`, stops the entire update even with approval.
+
 `set_page_restrictions` requires `user_approved` in both directions: adding restrictions removes access from people who had it, and clearing them exposes a page that was deliberately private.
 
 ## Blog posts

@@ -185,6 +185,6 @@ describe('handleSearchTempoWorklogs', () => {
     const result = await handleSearchTempoWorklogs(RANGE, { pool: asPool(pool), config });
 
     expect(result.isError).toBe(true);
-    expect(parseResult(result)['error']).toBe('Tempo down');
+    expect(parseResult(result)['error']).toBe('An unexpected error occurred.');
   });
 });

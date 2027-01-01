@@ -7,6 +7,26 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ---
 
+## Unreleased
+
+### Security
+
+- Jira, Confluence and Tempo endpoints in `config.json` require HTTPS.
+  Credential updates reject symlinks and atomically replace the file with
+  a private copy (0600). Existing file handles retain the old contents.
+- Jira returns `INVALID_INPUT` in the tool result when argument extraction
+  fails. Unknown tool names and unsupported `group_by` values no longer
+  appear in error messages.
+- Both servers reject malformed string lists and template variable maps.
+  Confluence rejects non-boolean `draft` values before creating pages or blog
+  posts and rejects malformed restrictions before changing access.
+- Jira rejects non-string `assignee_email` values on reassignment and blank
+  or non-string monthly project filters. `search_tasks` accepts only
+  non-negative safe integers for `max_results`. The default remains 50.
+- HTTP errors keep their codes and omit provider response text and request
+  paths. Unexpected failures return `UNKNOWN_ERROR` with the message
+  “An unexpected error occurred.”
+
 ## v1.19.0 -- User mentions in comments and descriptions (2026-11-06)
 
 ### Added

@@ -90,7 +90,7 @@ Search Jira issues with raw JQL, hitting the API directly. Results are returned 
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `jql` | string | Yes | — | JQL query string. |
-| `max_results` | number | No | `50` | Maximum number of results to return. |
+| `max_results` | integer | No | `50` | Non-negative safe integer. Zero returns no rows and keeps the total count. |
 | `project_key` | string | No | default project | Project key that selects the Jira instance to query. |
 
 **Input example**
@@ -234,7 +234,7 @@ No setup is needed for either field: Jira validates role and group names on the 
 
 ### reassign_task
 
-Reassign a task to a different user by email. Omit `assignee_email` or pass an empty string to unassign.
+Reassign a task to a different user by email. Omit `assignee_email` or pass an empty string to unassign. The tool rejects non-string values, including `null`.
 
 **Parameters**
 
@@ -592,7 +592,7 @@ If you use ai-toolkit hooks, install [PATH: packages/jira-mcp/hooks/jira-mcp-hoo
 |-----------|------|----------|---------|-------------|
 | `task_key` | string | Yes | — | Task key (e.g. `"PROJ-123"`). |
 | `template_id` | string | No | — | Template identifier (from `list_comment_templates`). |
-| `variables` | object | No | — | Key-value map of template variables. Required when using `template_id`. |
+| `variables` | object | No | — | Map of string values for template variables. Required when using `template_id`. |
 | `markdown` | string | No | — | Raw markdown. Use instead of `template_id` for freeform comments. |
 | `user_approved` | boolean | Yes | — | Must be `true` only after the user explicitly approves posting the comment. |
 | `visibility` | object | No | — | Restrict the comment to a role or group. See [Visibility](#visibility). |
@@ -676,7 +676,7 @@ Create a new Jira issue with either explicit fields or a registered task templat
 | `summary` | string | No | — | Issue title / summary. Required when `template_id` is omitted. |
 | `description` | string | No | — | Optional issue description in markdown format. Automatically converted to ADF. Do not combine with `template_id`. |
 | `template_id` | string | No | — | Task template identifier from `list_task_templates`. |
-| `variables` | object | No | — | Template variables used when `template_id` is provided. |
+| `variables` | object | No | — | Map of string values used when `template_id` is provided. |
 | `type` | string | No | `"Task"` | Issue type name. |
 | `priority` | string | No | `"Medium"` | Priority name. |
 | `assignee_email` | string | No | — | Email of the assignee. |
@@ -736,7 +736,7 @@ Per-project errors do not abort the whole call; they are reported in the `config
 | Parameter | Type | Required | Default | Description |
 |-----------|------|----------|---------|-------------|
 | `execute` | boolean | No | `false` | When `true`, create tasks for real. When `false` or omitted, run a dry-run preview. |
-| `project` | string | No | — | Optional project key (case-insensitive) to restrict execution to a single project subdirectory. |
+| `project` | string | No | — | Supply a nonblank project key (case-insensitive) to select one project directory. Omit it to process all projects. |
 
 **Input example**
 
@@ -1058,6 +1058,10 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
 | `TEMPLATE_MISSING_VAR` | `TemplateMissingVariableError` | Required template variable not supplied |
 | `ADF_CONVERSION` | `AdfConversionError` | ADF conversion failure (rare — has fallbacks) |
 | `INVALID_INPUT` | `InvalidInputError` | The arguments cannot be acted on as given: a required one is missing, two exclude each other, an update names nothing to change, a time or date is malformed, a `group_by` or category value is not in the accepted set, or the tool name is unknown. Nothing was sent to Jira or Tempo. The message says what to pass instead, so correct the call and repeat it |
+
+Jira returns `success: false` and `code: "INVALID_INPUT"` for argument validation failures, including missing required fields and malformed lists. Unknown tool names and unsupported `group_by` values stay out of the error message.
+
+Jira, Confluence and Tempo HTTP errors omit response bodies and request paths. Unexpected failures return the message “An unexpected error occurred.”
 
 `UNKNOWN_ERROR` is what remains for a failure that is not one of the classes above, which means a bug or a condition nobody anticipated. Before v1.16.1 every input check answered with it too, because the handlers raised a bare `Error`. `packages/core/tests/typed-errors.test.ts` now fails the build on a bare `new Error(` anywhere a tool call can reach.
 

@@ -16,7 +16,11 @@ description: "Full reference for config.json, credentials.json, the Tempo token,
 The server requires two JSON files: `config.json` (project definitions) and `credentials.json` (authentication).
 
 New configuration/cache directories use mode 0700; credentials and state files
-use 0600. Initialization preserves existing files and directory permissions.
+use 0600. Credential updates refuse symlinks. The writer creates a private
+file in the same directory, flushes it and atomically replaces the old file.
+A failed replacement leaves the original intact. Reopen the file to read
+the new credentials through a fresh file handle.
+Initialization preserves existing files and directory permissions.
 Use `jira-mcp audit --json` to inspect modes, owners and unsafe file types
 without reading credential contents. See the [audit reference](audit.md).
 
@@ -56,7 +60,7 @@ In this example `DEMO` uses `"en"` and `ADMIN` inherits `"pl"` from `default_lan
 3. `"pl"` — hardcoded fallback when neither field is set.
 
 **Constraints (enforced by Zod):**
-- `url` must be a valid URL string.
+- Jira project URLs, Confluence space URLs and `tempo_api_url` must use HTTPS. Both servers reject a shared configuration that contains an insecure endpoint.
 - `default_project` must match a key in `projects`.
 - `language` and `default_language`, when present, must be one of the `LanguageCode` enum values.
 

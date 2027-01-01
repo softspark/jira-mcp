@@ -277,6 +277,18 @@ describe('dispatchConfluenceTool', () => {
   // -----------------------------------------------------------------------
 
   describe('write tools', () => {
+    it.each([
+      ['create_page', 'createPage'],
+      ['create_blog_post', 'createBlogPost'],
+    ])('rejects a non-boolean draft before %s', async (name, method) => {
+      const result = await dispatchConfluenceTool(
+        name, { title: 'News', content: 'Text', draft: 'true' }, deps,
+      );
+
+      expect(payload(result)['code']).toBe('INVALID_INPUT');
+      expect(connector[method]).not.toHaveBeenCalled();
+    });
+
     it('create_page passes markdown through the ADF conversion', async () => {
       const body = payload(
         await dispatchConfluenceTool(
@@ -558,6 +570,22 @@ describe('dispatchConfluenceTool', () => {
       expect(body['inherits_space_permissions']).toBe(false);
     });
 
+    it.each([
+      { read_account_ids: 'a1' },
+      { read_group_ids: null },
+      { update_account_ids: [42] },
+      { update_group_ids: ['g1', false] },
+    ])('rejects malformed restrictions %j before writing', async (lists) => {
+      const result = await dispatchConfluenceTool(
+        'set_page_restrictions',
+        { page_id: '123', user_approved: true, ...lists },
+        deps,
+      );
+
+      expect(payload(result)['code']).toBe('INVALID_INPUT');
+      expect(connector['setRestrictions']).not.toHaveBeenCalled();
+    });
+
     it('set_page_restrictions refuses without user_approved', async () => {
       const body = payload(
         await dispatchConfluenceTool(
@@ -771,7 +799,7 @@ describe('dispatchConfluenceTool', () => {
       );
 
       expect(body['success']).toBe(false);
-      expect(body['error']).toBe('site unreachable');
+      expect(body['error']).toBe('An unexpected error occurred.');
     });
   });
 

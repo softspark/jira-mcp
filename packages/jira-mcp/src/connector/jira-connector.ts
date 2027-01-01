@@ -303,14 +303,14 @@ const RawIssueAttachmentsSchema = z.object({
  * Kept as a free function so {@link AtlassianHttpClient} owns retry and the
  * connector owns only which error a status means.
  */
-function mapJiraError({ status, detail }: HttpFailure): Error {
+function mapJiraError({ status }: HttpFailure): Error {
   if (status === 401) {
-    return new JiraAuthenticationError(`Authentication failed: ${detail}`);
+    return new JiraAuthenticationError('Authentication failed. Check the configured credentials.');
   }
   if (status === 403) {
-    return new JiraPermissionError(`Permission denied: ${detail}`);
+    return new JiraPermissionError('Permission denied. Check access to the requested resource.');
   }
-  return new JiraConnectionError(`Jira API error (${status}): ${detail}`);
+  return new JiraConnectionError(`Jira API error (${status}).`);
 }
 
 /**
@@ -322,20 +322,20 @@ function mapJiraError({ status, detail }: HttpFailure): Error {
  * existing tools answer, so only the attachment calls use this mapper.
  */
 function mapJiraAttachmentError(failure: HttpFailure): Error {
-  const { status, detail } = failure;
+  const { status } = failure;
   if (status === 403) {
     return new JiraPermissionError(
-      `Permission denied: the account may lack Browse Projects or Create Attachments on this project, or attachments are disabled on the site. ${detail}`,
+      'Permission denied. Check Browse Projects, Create Attachments and the site attachment settings.',
     );
   }
   if (status === 404) {
     return new IssueNotFoundError(
-      `Issue not found, or not visible to this account: ${detail}`,
+      'Issue not found, or not visible to this account.',
     );
   }
   if (status === 413) {
     return new AttachmentTooLargeError(
-      `Jira refused the attachment as too large (site attachment size limit or the issue's attachment limit): ${detail}`,
+      'Jira refused the attachment as too large. Check the site and issue attachment limits.',
     );
   }
   return mapJiraError(failure);

@@ -7,7 +7,7 @@
  *
  * Tests the private `request()` method indirectly through public methods,
  * verifying HTTP status handling, error mapping, auth headers, URL
- * construction, and edge cases like truncated error bodies and network
+ * construction, and edge cases like private error bodies and network
  * failures.
  */
 
@@ -334,7 +334,7 @@ describe('JiraConnector', () => {
   // -----------------------------------------------------------------------
 
   describe('HTTP 401 -- authentication error', () => {
-    it('throws JiraAuthenticationError with detail', async () => {
+    it('throws JiraAuthenticationError', async () => {
       // Arrange
       mockFetch.mockResolvedValue(
         mockErrorResponse(401, 'Unauthorized: invalid token'),
@@ -349,7 +349,7 @@ describe('JiraConnector', () => {
       ).rejects.toThrow(/Authentication failed/);
     });
 
-    it('includes error body in message', async () => {
+    it('keeps the authentication response private', async () => {
       // Arrange
       mockFetch.mockResolvedValue(
         mockErrorResponse(401, 'Token expired at 2024-01-01'),
@@ -358,7 +358,7 @@ describe('JiraConnector', () => {
       // Act & Assert
       await expect(
         connector.searchIssues('project = PROJ'),
-      ).rejects.toThrow(/Token expired at 2024-01-01/);
+      ).rejects.not.toThrow(/Token expired at 2024-01-01/);
     });
   });
 
@@ -507,7 +507,7 @@ describe('JiraConnector', () => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 
-    it('falls back to statusText when body is empty', async () => {
+    it('uses the status code when the body is empty', async () => {
       // Arrange
       const response = {
         ok: false,
@@ -521,7 +521,7 @@ describe('JiraConnector', () => {
       // Act & Assert
       await expect(
         connector.searchIssues('project = PROJ'),
-      ).rejects.toThrow(/Bad Gateway/);
+      ).rejects.toThrow(/^Jira API error \(502\)\.$/);
     });
   });
 
@@ -556,44 +556,13 @@ describe('JiraConnector', () => {
   });
 
   // -----------------------------------------------------------------------
-  // 7. Error truncation -- long error bodies truncated to 200 chars
+  // 7. Error privacy
   // -----------------------------------------------------------------------
 
-  describe('error body truncation', () => {
-    it('truncates error bodies longer than 200 characters', async () => {
-      // Arrange
-      const longBody = 'A'.repeat(300);
-      mockFetch.mockResolvedValue(mockErrorResponse(500, longBody));
+  it.each([403, 500])('omits provider details for HTTP %i', async (status) => {
+    mockFetch.mockResolvedValue(mockErrorResponse(status, 'private detail'));
 
-      // Act & Assert
-      try {
-        await connector.searchIssues('project = PROJ');
-        expect.fail('Expected an error to be thrown');
-      } catch (err: unknown) {
-        const error = err as JiraConnectionError;
-        // The detail is truncated to 200 chars + '...'
-        expect(error.message).toContain('A'.repeat(200));
-        expect(error.message).toContain('...');
-        // The full 300 chars should NOT be in the message
-        expect(error.message).not.toContain('A'.repeat(201));
-      }
-    });
-
-    it('does not truncate error bodies of exactly 200 characters', async () => {
-      // Arrange
-      const exactBody = 'B'.repeat(200);
-      mockFetch.mockResolvedValue(mockErrorResponse(500, exactBody));
-
-      // Act & Assert
-      try {
-        await connector.searchIssues('project = PROJ');
-        expect.fail('Expected an error to be thrown');
-      } catch (err: unknown) {
-        const error = err as JiraConnectionError;
-        expect(error.message).toContain(exactBody);
-        expect(error.message).not.toContain('...');
-      }
-    });
+    await expect(connector.searchIssues('project = PROJ')).rejects.not.toThrow(/private detail/);
   });
 
   // -----------------------------------------------------------------------
@@ -1672,6 +1641,7 @@ describe('JiraConnector', () => {
           .catch((e: unknown) => e);
 
         expect(error).toBeInstanceOf(ErrorClass);
+        expect((error as Error).message).not.toContain('nope');
         expect((error as { code: string }).code).toBe(code);
         expect(mockFetch).toHaveBeenCalledTimes(1);
       },

@@ -8,6 +8,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
+import { OwnershipError } from '@softspark/atlassian-mcp-core';
 import { handleDeleteComment } from '../../src/tools/delete-comment';
 import {
   createMockInstancePool,
@@ -64,7 +65,7 @@ describe('handleDeleteComment', () => {
 
     const { TaskOperations } = await import('../../src/operations/task-operations');
     vi.mocked(TaskOperations).mockImplementation(function (this: Record<string, unknown>) {
-      this.deleteComment = vi.fn().mockRejectedValue(new Error('Comment c-1 on PROJ-1 can only be deleted by its author.'));
+      this.deleteComment = vi.fn().mockRejectedValue(new OwnershipError('Comment c-1 on PROJ-1 can only be deleted by its author.'));
     });
 
     const result = await handleDeleteComment(
@@ -74,6 +75,7 @@ describe('handleDeleteComment', () => {
 
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
+    expect(parsed['code']).toBe('OWNERSHIP_REQUIRED');
     expect(parsed['error']).toBe('Comment c-1 on PROJ-1 can only be deleted by its author.');
   });
 

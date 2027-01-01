@@ -271,25 +271,25 @@ function clampLimit(limit?: number): number {
  * the account may not view, so absence and lack of permission are
  * indistinguishable from the response alone.
  */
-function mapConfluenceError({ status, detail, method, path }: HttpFailure): Error {
+function mapConfluenceError({ status }: HttpFailure): Error {
   if (status === 401) {
-    return new ConfluenceAuthenticationError(`Authentication failed: ${detail}`);
+    return new ConfluenceAuthenticationError('Authentication failed. Check the configured credentials.');
   }
   if (status === 403) {
-    return new ConfluencePermissionError(`Permission denied: ${detail}`);
+    return new ConfluencePermissionError('Permission denied. Check access to the requested resource.');
   }
   if (status === 404) {
     return new PageNotFoundError(
-      `Not found (or not visible to this account): ${method} ${path} — ${detail}`,
+      'Not found (or not visible to this account).',
     );
   }
   if (status === 409) {
     return new VersionConflictError(
-      `Version conflict: the content changed since it was read. Re-read it and reapply the change. ${detail}`,
+      'Version conflict: the content changed since it was read. Re-read it and reapply the change.',
     );
   }
   return new ConfluenceConnectionError(
-    `Confluence API error (${status}): ${detail}`,
+    `Confluence API error (${status}).`,
   );
 }
 

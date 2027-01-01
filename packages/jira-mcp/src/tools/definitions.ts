@@ -484,7 +484,8 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
           description: 'JQL query string.',
         },
         max_results: {
-          type: 'number',
+          type: 'integer',
+          minimum: 0,
           description: 'Maximum number of results to return (default 50).',
         },
         project_key: {
@@ -510,6 +511,7 @@ export const TOOL_DEFINITIONS: readonly ToolDefinition[] = [
         },
         project: {
           type: 'string',
+          pattern: '\\S',
           description:
             'Optional project key (case-insensitive) to restrict execution to a single project subdirectory.',
         },

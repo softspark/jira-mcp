@@ -189,6 +189,11 @@ vi.mock('../../src/tools/delete-comment.js', () => ({
     content: [{ type: 'text', text: '{"success":true}' }],
   }),
 }));
+vi.mock('../../src/tools/create-monthly-tasks.js', () => ({
+  handleCreateMonthlyTasks: vi.fn().mockResolvedValue({
+    content: [{ type: 'text', text: '{"success":true}' }],
+  }),
+}));
 vi.mock('../../src/tools/reassign-task.js', () => ({
   handleReassignTask: vi.fn().mockResolvedValue({
     content: [{ type: 'text', text: '{"success":true}' }],
@@ -251,11 +256,6 @@ vi.mock('../../src/tools/get-tempo-report.js', () => ({
 }));
 vi.mock('../../src/tools/update-task.js', () => ({
   handleUpdateTask: vi.fn().mockResolvedValue({
-    content: [{ type: 'text', text: '{"success":true}' }],
-  }),
-}));
-vi.mock('../../src/tools/search-tasks.js', () => ({
-  handleSearchTasks: vi.fn().mockResolvedValue({
     content: [{ type: 'text', text: '{"success":true}' }],
   }),
 }));
@@ -327,7 +327,7 @@ describe('Unknown tool dispatch', () => {
     const parsed = parseResult(result);
     expect(parsed['success']).toBe(false);
     expect(parsed['error']).toContain('Unknown tool');
-    expect(parsed['error']).toContain('nonexistent_tool');
+    expect(parsed['error']).not.toContain('nonexistent_tool');
     expect(parsed['code']).toBe('INVALID_INPUT');
   });
 
@@ -343,89 +343,69 @@ describe('Unknown tool dispatch', () => {
 });
 
 // ---------------------------------------------------------------------------
-// requireString behavior (via CallTool dispatch)
-//
-// requireString throws an Error on missing/invalid required params.
-// In production, the MCP SDK's Protocol layer catches this and converts
-// it to an error response. Here we test the raw handler throw behavior.
+// Argument validation via CallTool dispatch
 // ---------------------------------------------------------------------------
 
+describe('malformed optional arguments', () => {
+  it('rejects a string search limit instead of defaulting to 50', async () => {
+    const result = await callToolHandler({
+      params: { name: 'search_tasks', arguments: { jql: 'project = TEST', max_results: '1' } },
+    });
+
+    expect(parseResult(result)['code']).toBe('INVALID_INPUT');
+  });
+
+  it.each([
+    ['create_monthly_tasks', { execute: true, project: 42 }],
+    ['create_monthly_tasks', { execute: true, project: '' }],
+    ['reassign_task', { task_key: 'TEST-1', assignee_email: null }],
+    ['update_task', { task_key: 'TEST-1', labels: ['private-input', 1] }],
+    ['add_templated_comment', { task_key: 'TEST-1', variables: { 'private-input': false } }],
+    ['create_task', { project_key: 'TEST', variables: { name: 7 } }],
+    ['create_task', { project_key: 'TEST', labels: false }],
+    ['get_tempo_report', { from: '2026-01-01', to: '2026-01-31', group_by: ['task', 2] }],
+  ] as const)('rejects %s with %j before dispatch', async (name, args) => {
+    const handlers = [
+      (await import('../../src/tools/create-monthly-tasks.js')).handleCreateMonthlyTasks,
+      (await import('../../src/tools/reassign-task.js')).handleReassignTask,
+      (await import('../../src/tools/update-task.js')).handleUpdateTask,
+      (await import('../../src/tools/add-templated-comment.js')).handleAddTemplatedComment,
+      (await import('../../src/tools/create-task.js')).handleCreateTask,
+      (await import('../../src/tools/get-tempo-report.js')).handleGetTempoReport,
+    ];
+    vi.clearAllMocks();
+
+    const result = await callToolHandler({ params: { name, arguments: args } });
+
+    expect(result.isError).toBe(true);
+    expect(parseResult(result)).toMatchObject({ success: false, code: 'INVALID_INPUT' });
+    expect(JSON.stringify(result)).not.toContain('private-input');
+    for (const handler of handlers) expect(handler).not.toHaveBeenCalled();
+  });
+});
+
 describe('requireString via tool dispatch', () => {
-  it('throws when required task_key is missing', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'update_task_status', arguments: { status: 'Done' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: task_key');
-  });
+  it.each([
+    ['update_task_status', { status: 'Done' }, 'task_key'],
+    ['get_task_details', { task_key: '' }, 'task_key'],
+    ['get_task_details', { task_key: 12345 }, 'task_key'],
+    ['get_task_statuses', { task_key: null }, 'task_key'],
+    ['update_task_status', undefined, 'task_key'],
+    ['update_task_status', { task_key: 'PROJ-1' }, 'status'],
+    ['create_task', { summary: 'A task' }, 'project_key'],
+    ['search_tasks', {}, 'jql'],
+    ['search_tempo_worklogs', { to: '2026-09-30' }, 'from'],
+    ['get_tempo_report', { from: '2026-09-01' }, 'to'],
+    ['add_task_attachment', { task_key: 'PROJ0-1' }, 'file_path'],
+  ] as const)('returns INVALID_INPUT for %s with %j', async (name, args, field) => {
+    const result = await callToolHandler({ params: { name, arguments: args } });
 
-  it('throws when required param is empty string', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'get_task_details', arguments: { task_key: '' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: task_key');
-  });
-
-  it('throws when required param is a number instead of string', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'get_task_details', arguments: { task_key: 12345 } },
-      }),
-    ).rejects.toThrow('Missing required parameter: task_key');
-  });
-
-  it('throws when required param is null', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'get_task_statuses', arguments: { task_key: null } },
-      }),
-    ).rejects.toThrow('Missing required parameter: task_key');
-  });
-
-  it('throws when arguments object is entirely missing', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'update_task_status' },
-      }),
-    ).rejects.toThrow('Missing required parameter: task_key');
-  });
-
-  it('throws with correct param name for non-task_key params', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'update_task_status', arguments: { task_key: 'PROJ-1' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: status');
-  });
-
-  it('throws for missing project_key on create_task', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'create_task', arguments: { summary: 'A task' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: project_key');
-  });
-
-  it('throws for missing jql on search_tasks', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'search_tasks', arguments: {} },
-      }),
-    ).rejects.toThrow('Missing required parameter: jql');
-  });
-
-  it('throws for a missing date range on the Tempo tools', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'search_tempo_worklogs', arguments: { to: '2026-09-30' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: from');
-    await expect(
-      callToolHandler({
-        params: { name: 'get_tempo_report', arguments: { from: '2026-09-01' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: to');
+    expect(result.isError).toBe(true);
+    expect(parseResult(result)).toEqual({
+      success: false,
+      code: 'INVALID_INPUT',
+      error: `Missing required parameter: ${field}`,
+    });
   });
 });
 
@@ -530,14 +510,6 @@ describe('Attachment tool dispatch', () => {
       { task_key: 'PROJ0-1', file_path: '/tmp/a.png', filename: 'b.png' },
       expect.objectContaining({ pool: expect.anything() }),
     );
-  });
-
-  it('throws INVALID_INPUT when add_task_attachment has no file_path', async () => {
-    await expect(
-      callToolHandler({
-        params: { name: 'add_task_attachment', arguments: { task_key: 'PROJ0-1' } },
-      }),
-    ).rejects.toThrow('Missing required parameter: file_path');
   });
 
   it('forwards task_key to list_task_attachments', async () => {

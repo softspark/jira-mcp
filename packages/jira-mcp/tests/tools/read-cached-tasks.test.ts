@@ -98,6 +98,6 @@ describe('handleReadCachedTasks', () => {
 
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
-    expect(parsed['error']).toBe('Disk read failed');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
   });
 });

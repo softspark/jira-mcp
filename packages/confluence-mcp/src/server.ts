@@ -117,6 +117,14 @@ export function createConfluenceServer(): Server {
 // Dispatch
 // ---------------------------------------------------------------------------
 
+function parseDraft(value: unknown): boolean | undefined {
+  const draft = asOptionalBoolean(value);
+  if (value !== undefined && draft === undefined) {
+    throw new InvalidInputError('draft must be a boolean.');
+  }
+  return draft;
+}
+
 /**
  * Route one tool call to its handler.
  *
@@ -220,7 +228,7 @@ async function routeConfluenceTool(
           content: asOptionalString(args['content']),
           storage: asOptionalString(args['storage']),
           parent_id: asOptionalString(args['parent_id']),
-          draft: asOptionalBoolean(args['draft']),
+          draft: parseDraft(args['draft']),
           allow_markup_loss: asOptionalBoolean(args['allow_markup_loss']),
           space_key: asOptionalString(args['space_key']),
         },
@@ -343,7 +351,7 @@ async function routeConfluenceTool(
         {
           title: requireString(args['title'], 'title'),
           content: requireString(args['content'], 'content'),
-          draft: asOptionalBoolean(args['draft']),
+          draft: parseDraft(args['draft']),
           space_key: asOptionalString(args['space_key']),
         },
         deps,

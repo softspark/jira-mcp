@@ -57,8 +57,9 @@ export function success(data: Readonly<Record<string, unknown>>): ToolResult {
  * the code defaults to `UNKNOWN_ERROR`.
  */
 export function failure(error: unknown): ToolResult {
-  const message = error instanceof Error ? error.message : String(error);
-  const code = error instanceof JiraMcpError ? error.code : 'UNKNOWN_ERROR';
+  const { message, code } = error instanceof JiraMcpError
+    ? error
+    : { message: 'An unexpected error occurred.', code: 'UNKNOWN_ERROR' };
   return {
     content: [
       {

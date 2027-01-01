@@ -82,7 +82,7 @@ describe('handleAddTaskComment', () => {
 
     expect(result.isError).toBe(true);
     const parsed = parseResult(result);
-    expect(parsed['error']).toBe('Permission denied');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
   });
 
   it('blocks comment add when user approval is missing', async () => {

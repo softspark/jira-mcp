@@ -121,7 +121,7 @@ export function assertGroupBy(
   for (const key of groupBy) {
     if (!(TEMPO_GROUP_KEYS as readonly string[]).includes(key)) {
       throw new InvalidInputError(
-        `Unknown group_by value '${key}'. Use: ${TEMPO_GROUP_KEYS.join(', ')}`,
+        `Unknown group_by value. Use: ${TEMPO_GROUP_KEYS.join(', ')}`,
       );
     }
     if (seen.has(key)) {

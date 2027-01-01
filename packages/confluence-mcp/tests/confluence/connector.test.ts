@@ -375,10 +375,10 @@ describe('ConfluenceConnector', () => {
       );
     });
 
-    it('truncates a long error body', async () => {
-      mockFetch.mockResolvedValue(mockErrorResponse(500, 'x'.repeat(500)));
+    it.each([401, 403, 404, 409, 500])('keeps HTTP %i details private', async (status) => {
+      mockFetch.mockResolvedValue(mockErrorResponse(status, 'private detail'));
 
-      await expect(connector.getPage('1')).rejects.toThrow(/\.\.\./);
+      await expect(connector.getPage('98765')).rejects.not.toThrow(/98765|private detail/);
     });
 
     it('retries a 429 and succeeds on the retry', async () => {

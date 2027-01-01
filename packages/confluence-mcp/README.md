@@ -90,7 +90,7 @@ Space keys keep the case Confluence stored them with: `DemoShop` is not `DEMOSHO
 | `list_space_pages` | List the pages in a space | `space_key?`, `limit?` |
 | `get_page_children` | List direct child pages, for walking the tree | `page_id`, `space_key?`, `limit?` |
 | `list_page_templates` | List page templates usable in the space | `all_formats?`, `space_key?` |
-| `create_page` | Create a page from a template, markdown, or storage XHTML | `template_id?`, `variables?`, `title?`, `content?`, `storage?`, `parent_id?` |
+| `create_page` | Create a page from a template, markdown, or storage XHTML | `template_id?`, `variables?`, `title?`, `content?`, `storage?`, `parent_id?`, `draft?` |
 | `update_page` | Update title, body or parent; an untouched body is never rewritten | `page_id`, `title?`, `content?`, `storage?`, `parent_id?`, `allow_markup_loss?` |
 | `move_page` | Re-parent a page, across spaces with `cross_space` | `page_id`, `parent_id`, `position?`, `cross_space?` |
 | `delete_page` | Move a page to the trash | `page_id`, `user_approved`, `space_key?` |
@@ -121,6 +121,8 @@ Space keys keep the case Confluence stored them with: `DemoShop` is not `DEMOSHO
 - **Two API versions on purpose.** CRUD runs on Confluence Cloud v2. CQL search, label writes, restrictions, multipart upload and cross-space moves run on v1, because v2 does not expose them.
 - **Version conflicts are real.** `update_page` reads the page, then writes `version + 1`. If someone saves in between, the call fails with `VERSION_CONFLICT` instead of overwriting their edit. Re-read the page and reapply the change.
 - **Inline comments are checked before they are anchored.** `add_page_inline_comment` counts the passage in the page body and refuses text that is not there, rather than attaching the comment to the wrong place.
+- Pass `draft: true` to save a page or blog post as a draft. Omission or `false` publishes it. The server rejects non-boolean values.
+- Use arrays of strings for labels and restriction lists. Each template variable must have a string value.
 - **Restrictions replace, they do not merge.** `set_page_restrictions` with no ids clears restrictions entirely and returns the page to space permissions, which can expose a deliberately private page. It needs `user_approved` for that reason.
 - **Whiteboard content is not reachable.** The API exposes the container only; `create_whiteboard` makes an empty board that a person has to fill in the browser.
 - **Not covered:** Confluence databases, custom content types, and space administration.

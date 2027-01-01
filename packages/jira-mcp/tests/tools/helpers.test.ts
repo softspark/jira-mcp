@@ -62,7 +62,7 @@ describe('success', () => {
 // ---------------------------------------------------------------------------
 
 describe('failure', () => {
-  it('returns error message from Error instance', () => {
+  it('hides unexpected error messages', () => {
     const result = failure(new Error('something broke'));
 
     expect(result.isError).toBe(true);
@@ -70,7 +70,7 @@ describe('failure', () => {
       (result.content[0] as { text: string }).text,
     ) as Record<string, unknown>;
     expect(parsed['success']).toBe(false);
-    expect(parsed['error']).toBe('something broke');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
     expect(parsed['code']).toBe('UNKNOWN_ERROR');
   });
 
@@ -95,23 +95,23 @@ describe('failure', () => {
     expect(parsed['code']).toBe('CONFIG_VALIDATION');
   });
 
-  it('converts non-Error values to string', () => {
+  it('hides thrown strings', () => {
     const result = failure('raw string error');
 
     const parsed = JSON.parse(
       (result.content[0] as { text: string }).text,
     ) as Record<string, unknown>;
-    expect(parsed['error']).toBe('raw string error');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
     expect(parsed['code']).toBe('UNKNOWN_ERROR');
   });
 
-  it('converts number to string', () => {
+  it('hides thrown numbers', () => {
     const result = failure(42);
 
     const parsed = JSON.parse(
       (result.content[0] as { text: string }).text,
     ) as Record<string, unknown>;
-    expect(parsed['error']).toBe('42');
+    expect(parsed['error']).toBe('An unexpected error occurred.');
   });
 });
 

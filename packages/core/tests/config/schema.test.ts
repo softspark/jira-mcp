@@ -26,6 +26,32 @@ import {
   createMergedConfig,
 } from '../fixtures/config';
 
+describe('authenticated endpoints', () => {
+  it.each([
+    ['Jira', ['projects', 'PROJ0', 'url']],
+    ['Confluence', ['spaces', 'DOCS', 'url']],
+    ['Tempo', ['tempo_api_url']],
+  ] as const)('rejects only the HTTP endpoint for %s', (product, path) => {
+    const url = 'https://example.test';
+    const base = {
+      ...createConfigFile(),
+      spaces: { DOCS: { url } },
+      tempo_api_url: url,
+    };
+    expect(ConfigFileSchema.safeParse(base).success).toBe(true);
+
+    const insecure = 'http://example.test';
+    if (product === 'Jira') base.projects['PROJ0'] = { url: insecure };
+    if (product === 'Confluence') base.spaces.DOCS.url = insecure;
+    if (product === 'Tempo') base.tempo_api_url = insecure;
+
+    const result = ConfigFileSchema.safeParse(base);
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({ path, message: 'Expected an HTTPS URL' }),
+    ]);
+  });
+});
+
 describe('ProjectConfigSchema', () => {
   it('accepts valid project config with URL', () => {
     const result = ProjectConfigSchema.safeParse(

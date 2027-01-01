@@ -257,6 +257,12 @@ describe('TempoClient', () => {
   });
 
   describe('error mapping', () => {
+    it.each([401, 403, 500])('keeps HTTP %i details private', async (status) => {
+      mockFetch.mockResolvedValue(mockResponse('private detail', status));
+
+      await expect(client.getWorklogs(QUERY)).rejects.not.toThrow(/private detail/);
+    });
+
     it('maps 401 to TempoAuthenticationError', async () => {
       mockFetch.mockResolvedValue(mockResponse('bad token', 401));
 
@@ -280,7 +286,7 @@ describe('TempoClient', () => {
 
       expect(error).toBeInstanceOf(TempoConnectionError);
       expect((error as Error).message).toContain('500');
-      expect((error as Error).message).toContain('boom');
+      expect((error as Error).message).not.toContain('boom');
     });
   });
 });

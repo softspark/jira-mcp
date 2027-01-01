@@ -9,7 +9,7 @@
  * per-instance credential merging, and default credential updates.
  */
 
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { chmod, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 
@@ -77,6 +77,19 @@ describe('new credentials file', () => {
 // ---------------------------------------------------------------------------
 
 describe('Format A migration', () => {
+  it('restores owner-only permissions when replacing credentials', async () => {
+    const path = join(tempDir, 'credentials.json');
+    await writeSecureFile(path, JSON.stringify({ username: 'user@example.com', api_token: 'old' }));
+    await chmod(path, 0o644);
+
+    await handleSetCredentials(tempDir, 'user@example.com', 'new');
+
+    expect((await stat(path)).mode & 0o777).toBe(0o600);
+    expect(await readCredentials(tempDir)).toEqual({
+      default: { username: 'user@example.com', api_token: 'new' },
+    });
+  });
+
   it('migrates Format A to Format B when setting default', async () => {
     // Write legacy Format A
     await writeSecureFile(

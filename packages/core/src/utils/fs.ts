@@ -8,7 +8,11 @@
  * @module
  */
 
-import { access, writeFile, readFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
+import { access, lstat, open, readFile, rename, unlink, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+
+import { ConfigValidationError } from '../errors/index.js';
 
 /**
  * Check if a file or directory exists at the given path.
@@ -30,7 +34,29 @@ export async function writeSecureFile(
   filePath: string,
   content: string,
 ): Promise<void> {
-  await writeFile(filePath, content, { encoding: 'utf-8', mode: 0o600 });
+  const existing = await lstat(filePath).catch((error: NodeJS.ErrnoException) => {
+    if (error.code !== 'ENOENT') throw error;
+    return undefined;
+  });
+  if (existing && !existing.isFile()) {
+    throw new ConfigValidationError('The destination must be a regular file.');
+  }
+
+  // A fresh inode keeps new data out of previously opened descriptors.
+  const temporary = join(dirname(filePath), `.write-${randomUUID()}.tmp`);
+  const file = await open(temporary, 'wx', 0o600);
+  try {
+    try {
+      await file.writeFile(content, 'utf-8');
+      await file.sync();
+    } finally {
+      await file.close();
+    }
+    await rename(temporary, filePath);
+  } catch (error: unknown) {
+    await unlink(temporary);
+    throw error;
+  }
 }
 
 /**
