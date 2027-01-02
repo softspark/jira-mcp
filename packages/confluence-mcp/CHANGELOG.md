@@ -26,6 +26,27 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - HTTP errors keep their codes and omit provider response text and request
   paths. Unexpected failures return `UNKNOWN_ERROR` with the message
   “An unexpected error occurred.”
+- Both published bundles ship patched libraries: zod 4.6.7 (was 4.3.6),
+  `@modelcontextprotocol/sdk` 1.32.3 (was 1.29.0), ajv 8.21.0 (was 8.18.0)
+  and fast-uri 3.1.9 (was 3.1.2). `npm audit --omit=dev` reported nothing
+  for the old versions because they are devDependencies that tsup bundles
+  into `dist/`. The zod advisory (memory exhaustion on oversized constrained
+  collections) applied to argument validation. Most of the SDK advisories
+  concern HTTP transports and OAuth, which these stdio servers do not use.
+  The root `package.json` now requires zod `^4.6.6` and the SDK `^1.32.0`.
+
+### Changed
+
+- The SDK update limits the stdio read buffer to 10 MiB. A single incoming
+  message larger than that closes the connection. Attachments are not
+  affected, because the upload tools take a file path.
+- The library bundle `dist/index.js` of `@softspark/jira-mcp` grew from 575
+  to 723 KiB, mostly from zod 4.6.
+- Development tools moved to the latest release of their current major
+  (vitest 4.1.12, eslint 10.17.0, typescript-eslint 8.79.0, tsx 4.23.18,
+  typescript 6.0.3). `npm audit` now reports one low finding, in the esbuild
+  0.27.7 that tsup 8 pins. It concerns esbuild's development server on
+  Windows, which the build does not start.
 
 ## v1.19.0 -- User mentions in comments and descriptions (2026-11-06)
 
