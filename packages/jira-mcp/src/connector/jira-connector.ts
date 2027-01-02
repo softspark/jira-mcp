@@ -75,6 +75,12 @@ const USER_BULK_CHUNK = 100;
 const USER_LOOKUP_PAGE_SIZE = 50;
 
 /**
+ * A complete address: one `@`, no white space, a dotted domain. The local part
+ * may hold any other character; Jira decides whether the address exists.
+ */
+const COMPLETE_EMAIL_RE = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
+
+/**
  * The one answer for every refused user lookup. It must not say which check
  * failed, because that would tell whether an account exists.
  */
@@ -697,8 +703,9 @@ export class JiraConnector {
    *   same message.
    */
   async findUser(email: string): Promise<string> {
-    // Without an `@` only a display name can match, which proves nothing.
-    if (!email.includes('@')) {
+    // The search matches prefixes, so a partial address could reach a person
+    // whose hidden address nothing can compare.
+    if (!COMPLETE_EMAIL_RE.test(email)) {
       throw new InvalidInputError(USER_LOOKUP_REFUSED);
     }
 

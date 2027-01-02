@@ -1053,7 +1053,7 @@ Every email a tool takes (`assignee_email`, `user_email`, an `@email` mention, `
 | Two or more accounts with the requested address | Refused |
 | A full page of 50 results | Refused, because further matches may not be on it |
 
-A value without `@` is refused without a search. Every refusal answers `INVALID_INPUT` with the same sentence, which does not repeat the address or say whether an account exists: “The e-mail address could not be matched to exactly one Jira user. Check the address and call again.” Nothing is written to Jira. When a comment mentions several people, the sentence does not say which address failed.
+A value that is not a complete address (text before a single `@`, a domain with a dot, no white space) is refused without a search. Every refusal answers `INVALID_INPUT` with the same sentence, which does not repeat the address or say whether an account exists: “The e-mail address could not be matched to exactly one Jira user. Check the address and call again.” Nothing is written to Jira. When a comment mentions several people, the sentence does not say which address failed.
 
 Jira returns an empty result when the configured account lacks the *Browse users and groups* global permission, and according to its documentation the search returns active users only. Both end in the same refusal. HTTP errors of the search keep their own codes (`JIRA_AUTH`, `JIRA_PERMISSION`, `JIRA_CONNECTION`).
 

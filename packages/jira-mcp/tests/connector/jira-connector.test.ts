@@ -1263,15 +1263,37 @@ describe('JiraConnector', () => {
       expect(error).toMatchObject({ code: 'INVALID_INPUT', message: REFUSAL });
     });
 
-    it('refuses a value that is not an address without searching', async () => {
+    it.each([
+      'Dev',
+      '',
+      'dev@',
+      '@example.com',
+      'dev@example',
+      'dev@.com',
+      'dev@example.',
+      'dev@example..com',
+      'dev@team@example.com',
+      'dev team@example.com',
+      ' dev@example.com',
+      'dev@example.com\n',
+    ])('refuses %j, which is not a complete address, without searching', async (value) => {
       mockFetch.mockResolvedValue(mockResponse([hit('acc-dev')]));
 
-      await expect(connector.findUser('Dev')).rejects.toMatchObject({
+      await expect(connector.findUser(value)).rejects.toMatchObject({
         code: 'INVALID_INPUT',
         message: REFUSAL,
       });
       expect(mockFetch).not.toHaveBeenCalled();
     });
+
+    it.each(["o'neil+jira@example.com", 'zażółć@example.com', 'dev@mail.example.co.uk'])(
+      'searches for the complete address %s',
+      async (address) => {
+        mockFetch.mockResolvedValue(mockResponse([hit('acc-dev')]));
+
+        await expect(connector.findUser(address)).resolves.toBe('acc-dev');
+      },
+    );
 
     it.each([
       [401, 'JIRA_AUTH'],

@@ -28,9 +28,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - A user looked up by email must match exactly one Jira account. The lookup
   took the first hit of Jira's fuzzy search, so a mention, an assignee or a
   Tempo `user_email` filter could reach the wrong person. It now accepts one
-  exact address, or a single result whose address is hidden. Anything else
-  answers `INVALID_INPUT` (was `JIRA_CONNECTION`) with one message that does
-  not repeat the address, and nothing is written to Jira.
+  exact address, or a single result whose address is hidden. Anything else,
+  such as an incomplete address or a full page of 50 results, answers
+  `INVALID_INPUT` (was `JIRA_CONNECTION`) with one message that does not
+  repeat the address, and nothing is written to Jira.
 - HTTP errors keep their codes and omit provider response text and request
   paths. Unexpected failures return `UNKNOWN_ERROR` with the message
   “An unexpected error occurred.”
