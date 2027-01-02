@@ -17,6 +17,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Jira returns `INVALID_INPUT` in the tool result when argument extraction
   fails. Unknown tool names and unsupported `group_by` values no longer
   appear in error messages.
+- Confluence answers “Unknown tool.” for an unknown tool name, as Jira does.
+  The message used to repeat the name. The code stays `INVALID_INPUT`.
 - Both servers reject malformed string lists and template variable maps.
   Confluence rejects non-boolean `draft` values before creating pages or blog
   posts and rejects malformed restrictions before changing access.

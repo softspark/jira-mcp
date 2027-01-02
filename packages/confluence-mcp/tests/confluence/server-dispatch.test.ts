@@ -140,7 +140,7 @@ describe('dispatchConfluenceTool', () => {
       for (const def of CONFLUENCE_TOOL_DEFINITIONS) {
         const result = await dispatchConfluenceTool(def.name, {}, deps);
         const body = payload(result);
-        if (body['error'] === `Unknown tool: ${def.name}`) {
+        if (body['error'] === 'Unknown tool.') {
           unroutable.push(def.name);
         }
       }
@@ -156,10 +156,10 @@ describe('dispatchConfluenceTool', () => {
     // Collisions with the Jira server's tool names are a property of the pair
     // of packages, asserted in core/tests/tool-name-collisions.test.ts.
 
-    it('reports an unknown tool as an error', async () => {
+    it('reports an unknown tool without repeating its name', async () => {
       const result = await dispatchConfluenceTool('nope', {}, deps);
 
-      expect(payload(result)['error']).toBe('Unknown tool: nope');
+      expect(payload(result)['error']).toBe('Unknown tool.');
       expect(payload(result)['code']).toBe('INVALID_INPUT');
     });
   });

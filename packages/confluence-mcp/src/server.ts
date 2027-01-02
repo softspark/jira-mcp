@@ -484,7 +484,7 @@ async function routeConfluenceTool(
       );
 
     default:
-      return failure(new InvalidInputError(`Unknown tool: ${name}`));
+      return failure(new InvalidInputError('Unknown tool.'));
   }
 }
 

@@ -5,7 +5,7 @@ service: jira-mcp
 tags: [confluence, mcp, adf, cql, pages, spaces, attachments]
 version: "1.16.1"
 created: "2026-09-09"
-last_updated: "2026-09-18"
+last_updated: "2027-01-02"
 description: "Reference for the confluence-mcp server: architecture, space routing, the v1/v2 API split, ADF bodies, version conflicts, and the full tool surface."
 ---
 
@@ -253,6 +253,8 @@ JiraMcpError
 ```
 
 `InvalidInputError` is shared with the Jira server and covers every argument check here: a page with no body, `content` and `storage` together, an update that names nothing, an unknown `position`, an empty label list, a file over the upload limit. Nothing is written when it is raised. A page template with a required variable missing answers `TEMPLATE_MISSING_VAR` instead.
+
+An unknown tool name answers `INVALID_INPUT` with “Unknown tool.”, the same as the Jira server. The message does not repeat the name.
 
 `AnchorNotFoundError` is what `add_page_inline_comment` raises when `text_selection` is not in the page body. It is checked before the write and nothing is created, so the caller can correct the selection and call again.
 
