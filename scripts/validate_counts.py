@@ -21,7 +21,9 @@ Usage:
 
 Exit codes:
   0 — all counts match
-  1 — at least one mismatch
+  1 — at least one mismatch, or with --full the test count could not be
+      checked (npx missing, timeout, failed run, unparseable output, no
+      count in README)
 
 Pattern: ai-toolkit validate.py (single source of truth in README.md)
 See: kb/procedures/sop-release.md Phase 4.5
@@ -43,6 +45,8 @@ JIRA = ROOT / "packages" / "jira-mcp"
 CONFLUENCE = ROOT / "packages" / "confluence-mcp"
 CORE = ROOT / "packages" / "core"
 README = JIRA / "README.md"
+
+VITEST_TIMEOUT_SECONDS = 120
 
 errors = 0
 
@@ -184,18 +188,55 @@ def check_rules_tools(tool_names: list[str]) -> None:
         errors += 1
 
 
-def run_vitest_count() -> int | None:
-    """Run vitest and extract total test count."""
+class TestCountUnavailable(Exception):
+    """The vitest run gave no test count that can be trusted."""
+
+
+def run_vitest_count() -> int:
+    """Run vitest and return the number of passed tests.
+
+    Raises TestCountUnavailable when the run cannot vouch for a count: npx is
+    missing, the run times out, a test or a test file fails, or the summary
+    line is not there. `--full` is a release gate, so none of these may pass.
+    """
     try:
         result = subprocess.run(
             ["npx", "vitest", "run"],
-            capture_output=True, text=True, cwd=ROOT, timeout=120,
+            capture_output=True, text=True, cwd=ROOT,
+            timeout=VITEST_TIMEOUT_SECONDS,
         )
-        output = result.stdout + result.stderr
-        m = re.search(r"Tests\s+(\d+)\s+passed", output)
-        return int(m.group(1)) if m else None
-    except (subprocess.TimeoutExpired, FileNotFoundError):
-        return None
+    except FileNotFoundError:
+        raise TestCountUnavailable("npx was not found on PATH") from None
+    except subprocess.TimeoutExpired:
+        raise TestCountUnavailable(
+            f"vitest did not finish within {VITEST_TIMEOUT_SECONDS}s"
+        ) from None
+    if result.returncode != 0:
+        raise TestCountUnavailable(
+            f"vitest exited with code {result.returncode} "
+            "(failing tests, or vitest is not installed: run npm ci)"
+        )
+    m = re.search(r"Tests\s+(\d+)\s+passed", result.stdout + result.stderr)
+    if m is None:
+        raise TestCountUnavailable("could not parse the vitest summary line")
+    return int(m.group(1))
+
+
+def check_test_count(readme_text: str) -> None:
+    """README test count must match a passing vitest run (--full only)."""
+    global errors
+    readme_tests = from_readme("tests across", readme_text)
+    if readme_tests is None:
+        red("Test count — no 'N tests across' claim found in README")
+        errors += 1
+        return
+    try:
+        actual_tests = run_vitest_count()
+    except TestCountUnavailable as reason:
+        red(f"Test count — not checked: {reason}")
+        errors += 1
+        return
+    check("Test count", readme_tests, actual_tests)
 
 
 def main() -> None:
@@ -247,12 +288,7 @@ def main() -> None:
     if full_mode:
         print()
         bold("Running vitest for test count verification...")
-        actual_tests = run_vitest_count()
-        readme_tests = from_readme("tests across", readme_text)
-        if actual_tests is not None and readme_tests is not None:
-            check("Test count", readme_tests, actual_tests)
-        else:
-            green("Test count (could not parse vitest output — skipped)")
+        check_test_count(readme_text)
 
     # Summary
     print()

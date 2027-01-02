@@ -35,6 +35,14 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   concern HTTP transports and OAuth, which these stdio servers do not use.
   The root `package.json` now requires zod `^4.6.6` and the SDK `^1.32.0`.
 
+### Fixed
+
+- `scripts/validate_counts.py --full` fails when it cannot check the test
+  count. It used to print "skipped" and exit 0 when npx was missing, vitest
+  timed out, a test failed or the output had no summary line, so the release
+  gate passed on a checkout without `node_modules`. A README without a test
+  count fails too. Without `--full` nothing changes.
+
 ### Changed
 
 - The SDK update limits the stdio read buffer to 10 MiB. A single incoming
