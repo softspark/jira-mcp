@@ -22,16 +22,18 @@ Usage:
 Exit codes:
   0 — all counts match
   1 — at least one mismatch, or with --full the test count could not be
-      checked (npx missing, timeout, failed run, unparseable output, no
-      count in README)
+      checked (npx missing, timeout, failed run, missing or malformed
+      vitest report, no count in README)
 
 Pattern: ai-toolkit validate.py (single source of truth in README.md)
 See: kb/procedures/sop-release.md Phase 4.5
 """
 
+import json
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -192,38 +194,65 @@ class TestCountUnavailable(Exception):
     """The vitest run gave no test count that can be trusted."""
 
 
-def run_vitest_count() -> int:
-    """Run vitest and return the number of passed tests.
+def run_vitest_count() -> tuple[int, int]:
+    """Run vitest and return (passed tests, skipped or todo tests).
+
+    The numbers come from the JSON report vitest writes to a file in a fresh
+    temporary directory. What the run prints is never read, so a test that
+    logs a summary-like line cannot supply the count. A test would have to
+    find that file and overwrite it to change the result.
 
     Raises TestCountUnavailable when the run cannot vouch for a count: npx is
-    missing, the run times out, a test or a test file fails, or the summary
-    line is not there. `--full` is a release gate, so none of these may pass.
+    missing, the run times out, a test or a test file fails, or the report is
+    missing or malformed. `--full` is a release gate, so none of these may
+    pass.
     """
+    with tempfile.TemporaryDirectory(prefix="validate-counts-") as report_dir:
+        report_path = Path(report_dir) / "vitest-report.json"
+        try:
+            result = subprocess.run(
+                ["npx", "vitest", "run", "--reporter=json",
+                 f"--outputFile={report_path}"],
+                capture_output=True, text=True, cwd=ROOT,
+                timeout=VITEST_TIMEOUT_SECONDS,
+            )
+        except FileNotFoundError:
+            raise TestCountUnavailable("npx was not found on PATH") from None
+        except subprocess.TimeoutExpired:
+            raise TestCountUnavailable(
+                f"vitest did not finish within {VITEST_TIMEOUT_SECONDS}s"
+            ) from None
+        if result.returncode != 0:
+            raise TestCountUnavailable(
+                f"vitest exited with code {result.returncode} "
+                "(failing tests, or vitest is not installed: run npm ci)"
+            )
+        if not report_path.is_file():
+            raise TestCountUnavailable("vitest wrote no report")
+        report_text = report_path.read_text()
+
     try:
-        result = subprocess.run(
-            ["npx", "vitest", "run"],
-            capture_output=True, text=True, cwd=ROOT,
-            timeout=VITEST_TIMEOUT_SECONDS,
-        )
-    except FileNotFoundError:
-        raise TestCountUnavailable("npx was not found on PATH") from None
-    except subprocess.TimeoutExpired:
-        raise TestCountUnavailable(
-            f"vitest did not finish within {VITEST_TIMEOUT_SECONDS}s"
-        ) from None
-    if result.returncode != 0:
-        raise TestCountUnavailable(
-            f"vitest exited with code {result.returncode} "
-            "(failing tests, or vitest is not installed: run npm ci)"
-        )
-    m = re.search(r"Tests\s+(\d+)\s+passed", result.stdout + result.stderr)
-    if m is None:
-        raise TestCountUnavailable("could not parse the vitest summary line")
-    return int(m.group(1))
+        report = json.loads(report_text)
+        success = report["success"]
+        counts = [report[key] for key in
+                  ("numPassedTests", "numPendingTests", "numTodoTests")]
+    except (ValueError, KeyError, TypeError):
+        raise TestCountUnavailable("the vitest report is not valid") from None
+    # bool is a subclass of int in Python, so it is excluded by type.
+    if type(success) is not bool or any(type(n) is not int for n in counts):
+        raise TestCountUnavailable("the vitest report is not valid")
+    if not success:
+        raise TestCountUnavailable("the vitest report says the run failed")
+    passed, pending, todo = counts
+    return passed, pending + todo
 
 
 def check_test_count(readme_text: str) -> None:
-    """README test count must match a passing vitest run (--full only)."""
+    """README test count must match a passing vitest run (--full only).
+
+    The README states tests that ran and passed. A skipped or todo test did
+    not run, so it is not counted; the line names how many there are.
+    """
     global errors
     readme_tests = from_readme("tests across", readme_text)
     if readme_tests is None:
@@ -231,12 +260,15 @@ def check_test_count(readme_text: str) -> None:
         errors += 1
         return
     try:
-        actual_tests = run_vitest_count()
+        passed_tests, not_run_tests = run_vitest_count()
     except TestCountUnavailable as reason:
         red(f"Test count — not checked: {reason}")
         errors += 1
         return
-    check("Test count", readme_tests, actual_tests)
+    label = "Test count"
+    if not_run_tests:
+        label += f", {not_run_tests} skipped or todo not counted"
+    check(label, readme_tests, passed_tests)
 
 
 def main() -> None:

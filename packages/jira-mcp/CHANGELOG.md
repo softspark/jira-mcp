@@ -41,7 +41,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   count. It used to print "skipped" and exit 0 when npx was missing, vitest
   timed out, a test failed or the output had no summary line, so the release
   gate passed on a checkout without `node_modules`. A README without a test
-  count fails too. Without `--full` nothing changes.
+  count fails too. The count now comes from vitest's JSON report written to
+  a temporary file, so a line printed by a test cannot supply it. Skipped
+  and todo tests are not counted. Without `--full` nothing changes.
 
 ### Changed
 
