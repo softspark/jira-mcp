@@ -11,7 +11,7 @@
 
 ## What's New in v1.19.0
 
-- **Mentions that actually tag people.** Write `@jan.kowalski@example.com` in a comment (`add_task_comment`, `add_templated_comment`) or a description (`create_task`, `update_task`) and the person is tagged and notified. Until now every `@Name` reached Jira as plain text. Each address is looked up once; one that does not match exactly one Jira user fails the call before anything is posted.
+- **Mentions that actually tag people.** Write `@jan.kowalski@example.com` in a comment (`add_task_comment`, `add_templated_comment`) or a description (`create_task`, `update_task`) and the person is tagged and notified. Until now every `@Name` reached Jira as plain text. Each address is looked up once; an unknown one fails the call before anything is posted.
 - **`[~accountid:ID]` works too**, with no lookup, and `[Label|~accountid:ID]` keeps a fallback label. Code spans, fenced blocks and `\@` keep an address literal. A plain `@Jan` is still just text.
 - **Reads keep the account id.** `get_task_details` shows a mention as `[@Name|~accountid:ID]` instead of a bare `@Name`, so editing a description no longer strips its mentions.
 - From 1.18.2: the comment-approval hook shows the audience (internal note, public reply, role or group), and the hook URL is `https://raw.githubusercontent.com/softspark/jira-mcp/main/packages/jira-mcp/hooks/jira-mcp-hooks.json`. See [AI Toolkit Hooks](#ai-toolkit-hooks).
