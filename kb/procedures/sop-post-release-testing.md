@@ -5,7 +5,7 @@ service: jira-mcp
 tags: [sop, verification, release, smoke-test, install, qa, post-release, jira-api, confluence-api, provenance, supply-chain]
 version: "1.16.0"
 created: "2026-04-13"
-last_updated: "2026-11-06"
+last_updated: "2027-01-02"
 description: "End-to-end smoke test after publishing a release of the Atlassian MCP workspace — npm install verification, CLI smoke tests, MCP server verification, live Jira API tests against KAN, live Confluence API tests against the default space, supply-chain verification (provenance, npm audit signatures), and cleanup."
 ---
 
@@ -313,7 +313,7 @@ reassign_task({ task_key: "KAN-XX", assignee_email: "<your-email>" })
 ```
 
 - [ ] Task reassigned successfully
-- [ ] No "user not found" error
+- [ ] No `INVALID_INPUT` error about the e-mail address
 
 Then unassign:
 
@@ -605,7 +605,7 @@ jira-mcp config list-projects
 | `JIRA_PERMISSION` on create | No create permission in KAN | Check project permissions in Jira admin |
 | `JIRA_CONNECTION` error | Network issue or wrong URL | Verify `https://softspark.atlassian.net` is reachable |
 | Invalid transition error | Workflow changed in KAN | Run `jira-mcp cache sync-workflows` and check available transitions |
-| User not found on reassign | User cache stale | Run `jira-mcp cache sync-users` |
+| `INVALID_INPUT` about the e-mail address on reassign | Address does not match exactly one Jira user, or the account lacks *Browse users and groups* | Check the address and the global permission |
 | Task not in cache after sync | Sync filtered it out | Check JQL filter in `sync_tasks` call |
 
 ### Phase 5 Failures (Supply-Chain)

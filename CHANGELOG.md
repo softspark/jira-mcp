@@ -23,6 +23,12 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - Jira rejects non-string `assignee_email` values on reassignment and blank
   or non-string monthly project filters. `search_tasks` accepts only
   non-negative safe integers for `max_results`. The default remains 50.
+- A user looked up by email must match exactly one Jira account. The lookup
+  took the first hit of Jira's fuzzy search, so a mention, an assignee or a
+  Tempo `user_email` filter could reach the wrong person. It now accepts one
+  exact address, or a single result whose address is hidden. Anything else
+  answers `INVALID_INPUT` (was `JIRA_CONNECTION`) with one message that does
+  not repeat the address, and nothing is written to Jira.
 - HTTP errors keep their codes and omit provider response text and request
   paths. Unexpected failures return `UNKNOWN_ERROR` with the message
   “An unexpected error occurred.”
@@ -37,6 +43,10 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Bulk creation with `update_existing` updated a task without its assignee
+  when the lookup failed. That task now fails and stays unchanged.
+- `create_monthly_tasks` returns an `errors` list with the reason for each
+  failed task. It used to return only their number.
 - `scripts/validate_counts.py --full` fails when it cannot check the test
   count. It used to print "skipped" and exit 0 when npx was missing, vitest
   timed out, a test failed or the output had no summary line, so the release

@@ -5,7 +5,7 @@ service: jira-mcp
 tags: [troubleshooting, errors, authentication, cache, configuration, npm, release]
 version: "1.0.0"
 created: "2026-04-13"
-last_updated: "2026-09-17"
+last_updated: "2027-01-02"
 description: "Diagnosis and resolution for the most common errors encountered with the Jira MCP server."
 ---
 
@@ -173,6 +173,25 @@ Error: Transition to 'Done' not available for PROJ-123
    ```
 2. Use a valid intermediate status if a direct transition does not exist. For example, move to `In Review` before `Done`.
 3. If the expected transition is missing, a Jira administrator may need to update the workflow.
+
+---
+
+## E-mail Address Not Matched to One Jira User
+
+**Symptoms:**
+```
+INVALID_INPUT: The e-mail address could not be matched to exactly one Jira user. Check the address and call again.
+```
+
+**Cause:** An assignee, a mention or a Tempo `user_email` did not point to exactly one account. The message is the same for every reason, and nothing was written to Jira.
+
+**Resolution:**
+1. Check the spelling of the address. With several mentions in one text, check each of them.
+2. Search for the person in Jira's user picker. A deactivated account cannot be found by email.
+3. Check that the account in `credentials.json` has the **Browse users and groups** global permission. Without it Jira answers every user search with an empty list.
+4. If the person hides their address and the search returns other people too, the server cannot tell them apart. For a mention, use `[~accountid:<id>]`. For an assignee, set the person in Jira.
+
+See [User lookup by email](../reference/api.md#user-lookup-by-email) for the exact rules.
 
 ---
 

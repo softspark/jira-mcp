@@ -5,7 +5,7 @@ service: jira-mcp
 tags: [api, mcp, tools, jira, tempo, attachments]
 version: "1.16.1"
 created: "2026-04-13"
-last_updated: "2026-10-27"
+last_updated: "2027-01-02"
 description: "Complete reference for all MCP tools exposed by the Jira MCP server, including parameters, return values, and examples."
 ---
 
@@ -166,7 +166,7 @@ Updated PROJ-123 status to "In Progress".
 
 Add a markdown comment to a Jira task. The markdown is automatically converted to ADF format before submission.
 
-**Mentions.** `@jan.kowalski@example.com` and `[~accountid:<id>]` become ADF `mention` nodes, so the person is tagged and notified. A plain `@Jan` is text. Each distinct `@email` is resolved once through `/rest/api/3/user/search`; an address with no match fails the call before anything is posted. Code spans, fenced blocks and `\@` keep an address literal. The same applies to `add_templated_comment` and to `description` in `create_task` and `update_task`. Reads (`get_task_details`) return mentions as `[@Name|~accountid:<id>]`, which can be pasted back unchanged.
+**Mentions.** `@jan.kowalski@example.com` and `[~accountid:<id>]` become ADF `mention` nodes, so the person is tagged and notified. A plain `@Jan` is text. Each distinct `@email` is resolved once through `/rest/api/3/user/search`; an address that does not match exactly one user fails the call before anything is posted (see [User lookup by email](#user-lookup-by-email)). Code spans, fenced blocks and `\@` keep an address literal. The same applies to `add_templated_comment` and to `description` in `create_task` and `update_task`. Reads (`get_task_details`) return mentions as `[@Name|~accountid:<id>]`, which can be pasted back unchanged.
 
 If you use ai-toolkit hooks, install [PATH: packages/jira-mcp/hooks/jira-mcp-hooks.json] to block this tool before execution until the user explicitly approves the exact comment preview and its audience.
 
@@ -234,7 +234,7 @@ No setup is needed for either field: Jira validates role and group names on the 
 
 ### reassign_task
 
-Reassign a task to a different user by email. Omit `assignee_email` or pass an empty string to unassign. The tool rejects non-string values, including `null`.
+Reassign a task to a different user by email. Omit `assignee_email` or pass an empty string to unassign. The tool rejects non-string values, including `null`. An address that does not match exactly one user is refused and the task keeps its assignee (see [User lookup by email](#user-lookup-by-email)).
 
 **Parameters**
 
@@ -679,7 +679,7 @@ Create a new Jira issue with either explicit fields or a registered task templat
 | `variables` | object | No | — | Map of string values used when `template_id` is provided. |
 | `type` | string | No | `"Task"` | Issue type name. |
 | `priority` | string | No | `"Medium"` | Priority name. |
-| `assignee_email` | string | No | — | Email of the assignee. |
+| `assignee_email` | string | No | — | Email of the assignee. Must match exactly one user, see [User lookup by email](#user-lookup-by-email). |
 | `labels` | array of string | No | — | Labels to apply to the issue. |
 | `epic_key` | string | No | — | Epic issue key. Writes the Epic Link custom field. |
 | `parent_key` | string | No | — | Parent issue key. Writes the `parent` field, which Jira requires for sub-task issue types. |
@@ -731,6 +731,8 @@ Run all `monthly_admin.json` bulk task configs found under `~/.softspark/jira-mc
 
 Per-project errors do not abort the whole call; they are reported in the `configs` array with `status: "error"`.
 
+A single failed task does not stop the others. It counts in `summary.failed`, and the project's `errors` list carries `"<task summary>: <reason>"` for it. `status` stays `"success"`, so check `summary.failed`. A task whose `assignee` does not match exactly one user fails this way. It is neither created nor, with `update_existing`, partly updated. A dry run does not report it.
+
 **Parameters**
 
 | Parameter | Type | Required | Default | Description |
@@ -780,7 +782,7 @@ To install or update a `monthly_admin.json` template, use the CLI command `jira-
 
 Both tools read Tempo Timesheets through the Tempo Cloud REST API v4 and need a Tempo API token on the site's credential (`jira-mcp config set-tempo-token`). Without one they fail with `TEMPO_NOT_CONFIGURED` before any network call. Tempo answers in numeric ids only, so every result is joined against Jira: issue ids become keys and summaries through `issue/bulkfetch`, account ids become names through `user/bulk`. An issue the token cannot browse keeps its hours under `#<id>` with the summary `(issue not visible)` rather than dropping out of a total.
 
-Dates are `YYYY-MM-DD` and inclusive. `project_key`, `task_key` and `user_email` combine; the project key (or the task key's prefix, or the default project) also selects the Jira instance. A `task_key` outside the given `project_key` is rejected.
+Dates are `YYYY-MM-DD` and inclusive. `project_key`, `task_key` and `user_email` combine; the project key (or the task key's prefix, or the default project) also selects the Jira instance. A `task_key` outside the given `project_key` is rejected, and so is a `user_email` that does not match exactly one Jira user (see [User lookup by email](#user-lookup-by-email)).
 
 ### search_tempo_worklogs
 
@@ -1036,6 +1038,23 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
 
 ---
 
+## User lookup by email
+
+Every email a tool takes (`assignee_email`, `user_email`, an `@email` mention, `assignee` in a bulk config) is resolved by one call to `/rest/api/3/user/search`. That search also matches prefixes and display names, so the server checks the result instead of taking the first hit:
+
+| Jira returns | Answer |
+|--------------|--------|
+| One account with the requested address, compared without regard to case | Accepted, also beside other addresses or hidden ones |
+| A single account whose address is hidden by privacy settings | Accepted |
+| No account | Refused |
+| Only accounts with other addresses, or several accounts of which none shows the address | Refused |
+| Two or more accounts with the requested address | Refused |
+| A full page of 50 results | Refused, because further matches may not be on it |
+
+A value without `@` is refused without a search. Every refusal answers `INVALID_INPUT` with the same sentence, which does not repeat the address or say whether an account exists: “The e-mail address could not be matched to exactly one Jira user. Check the address and call again.” Nothing is written to Jira. When a comment mentions several people, the sentence does not say which address failed.
+
+Jira returns an empty result when the configured account lacks the *Browse users and groups* global permission, and according to its documentation the search returns active users only. Both end in the same refusal. HTTP errors of the search keep their own codes (`JIRA_AUTH`, `JIRA_PERMISSION`, `JIRA_CONNECTION`).
+
 ## Error Codes
 
 | Code | Class | Trigger |
@@ -1057,7 +1076,7 @@ List the attachments of a task (`GET /rest/api/3/issue/{key}?fields=attachment`)
 | `TEMPLATE_NOT_FOUND` | `TemplateNotFoundError` | Template ID not registered |
 | `TEMPLATE_MISSING_VAR` | `TemplateMissingVariableError` | Required template variable not supplied |
 | `ADF_CONVERSION` | `AdfConversionError` | ADF conversion failure (rare — has fallbacks) |
-| `INVALID_INPUT` | `InvalidInputError` | The arguments cannot be acted on as given: a required one is missing, two exclude each other, an update names nothing to change, a time or date is malformed, a `group_by` or category value is not in the accepted set, or the tool name is unknown. Nothing was sent to Jira or Tempo. The message says what to pass instead, so correct the call and repeat it |
+| `INVALID_INPUT` | `InvalidInputError` | The arguments cannot be acted on as given: a required one is missing, two exclude each other, an update names nothing to change, a time or date is malformed, a `group_by` or category value is not in the accepted set, an email does not match exactly one Jira user, or the tool name is unknown. Nothing was written to Jira. The message says what to correct, so fix the call and repeat it |
 
 Jira returns `success: false` and `code: "INVALID_INPUT"` for argument validation failures, including missing required fields and malformed lists. Unknown tool names and unsupported `group_by` values stay out of the error message.
 

@@ -49,6 +49,7 @@ Only the non-obvious rules live here. Full agent rules in `rules/jira-mcp.md` an
 - **Confluence updates are read-modify-write**: an update must carry the full title, body and `version + 1`. A stale version raises `VersionConflictError`; re-read and reapply rather than retrying.
 - **Language first**: call `get_project_language(projectKey)` (or read `language` from `get_task_details`) before writing any comment, description, or task. Write content in the project's configured language. Never assume Polish or English.
 - **ADF round-trip never throws**: `markdownToAdf()` on writes, `adfToMarkdown()` on reads. Malformed input degrades gracefully instead of raising.
+- **A user search hit is not a match**: `/rest/api/3/user/search` also matches prefixes and display names. `JiraConnector.findUser` accepts only one exact address, or a sole result with a hidden address, and answers every refusal with the same `InvalidInputError` sentence. Callers pass it on unchanged and never add the address.
 - **Dual-write**: after a Jira mutation, update the local cache, then return the API result.
 - **Guarded destructive ops**: dry-run is the default and the CLI needs `--execute`. `delete_task` (creator only) and `delete_comment` (author only) also require `user_approved=true`.
 - **Time format**: `"2h 30m"`, hours and minutes only, never days.

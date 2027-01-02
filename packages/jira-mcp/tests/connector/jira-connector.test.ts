@@ -16,6 +16,7 @@ import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { JiraConnector } from '../../src/connector/jira-connector';
 import {
   AttachmentTooLargeError,
+  InvalidInputError,
   IssueNotFoundError,
   JiraAuthenticationError,
   JiraConnectionError,
@@ -1191,17 +1192,95 @@ describe('JiraConnector', () => {
       expect(accountId).toBe('abc-123');
     });
 
-    it('throws JiraConnectionError when user is not found', async () => {
-      // Arrange
-      mockFetch.mockResolvedValue(mockResponse([]));
+    const REFUSAL =
+      'The e-mail address could not be matched to exactly one Jira user. Check the address and call again.';
 
-      // Act & Assert
-      await expect(
-        connector.findUser('nonexistent@example.com'),
-      ).rejects.toThrow(JiraConnectionError);
-      await expect(
-        connector.findUser('nonexistent@example.com'),
-      ).rejects.toThrow(/User not found/);
+    /** A search hit; leave `emailAddress` out for one hidden by privacy settings. */
+    function hit(accountId: string, emailAddress?: string | null) {
+      return { accountId, emailAddress, displayName: `Name ${accountId}`, active: true };
+    }
+
+    function fullPage(...first: ReturnType<typeof hit>[]) {
+      const rest = Array.from({ length: 50 - first.length }, (_, i) =>
+        hit(`acc-${String(i)}`, `dev@example.com.n${String(i)}.test`),
+      );
+      return [...first, ...rest];
+    }
+
+    it('asks for a page large enough to see ambiguity', async () => {
+      mockFetch.mockResolvedValue(mockResponse([hit('acc-dev', 'dev@example.com')]));
+
+      await connector.findUser('dev@example.com');
+
+      const url = new URL(String(mockFetch.mock.calls[0]?.[0]));
+      expect(url.pathname).toBe('/rest/api/3/user/search');
+      expect(url.searchParams.get('query')).toBe('dev@example.com');
+      expect(url.searchParams.get('maxResults')).toBe('50');
+    });
+
+    it.each([
+      ['an exact match in another case', [hit('acc-dev', 'Dev@Example.COM')]],
+      [
+        'the exact match listed after a fuzzy one',
+        [hit('acc-other', 'dev@example.com.test'), hit('acc-dev', 'dev@example.com')],
+      ],
+      ['an exact match beside a hidden address', [hit('acc-hidden'), hit('acc-dev', 'dev@example.com')]],
+      [
+        'the same account listed twice',
+        [hit('acc-dev', 'dev@example.com'), hit('acc-dev', 'dev@example.com')],
+      ],
+      ['a sole result with no address', [hit('acc-dev')]],
+      ['a sole result with a null address', [hit('acc-dev', null)]],
+      ['a sole result with an empty address', [hit('acc-dev', '')]],
+      ['an exact match one short of a full page', fullPage(hit('acc-dev', 'dev@example.com')).slice(0, 49)],
+    ])('accepts %s', async (_case, users) => {
+      mockFetch.mockResolvedValue(mockResponse(users));
+
+      await expect(connector.findUser('dev@example.com')).resolves.toBe('acc-dev');
+    });
+
+    it.each([
+      ['no result', []],
+      ['a sole result with a different address', [hit('acc-other', 'dev@example.com.test')]],
+      [
+        'several results without an exact match',
+        [hit('acc-1', 'dev@example.com.test'), hit('acc-2', 'dev@example.community')],
+      ],
+      ['a hidden address beside a different one', [hit('acc-hidden'), hit('acc-other', 'dev@example.com.test')]],
+      ['two hidden addresses', [hit('acc-1'), hit('acc-2', null)]],
+      [
+        'two accounts with the exact address',
+        [hit('acc-1', 'dev@example.com'), hit('acc-2', 'DEV@example.com')],
+      ],
+      ['a full page, even with one exact match', fullPage(hit('acc-dev', 'dev@example.com'))],
+      ['a result without an account id', [{ ...hit(''), accountId: undefined }]],
+    ])('refuses %s with the one neutral answer', async (_case, users) => {
+      mockFetch.mockResolvedValue(mockResponse(users));
+
+      const error: unknown = await connector.findUser('dev@example.com').catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(InvalidInputError);
+      expect(error).toMatchObject({ code: 'INVALID_INPUT', message: REFUSAL });
+    });
+
+    it('refuses a value that is not an address without searching', async () => {
+      mockFetch.mockResolvedValue(mockResponse([hit('acc-dev')]));
+
+      await expect(connector.findUser('Dev')).rejects.toMatchObject({
+        code: 'INVALID_INPUT',
+        message: REFUSAL,
+      });
+      expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      [401, 'JIRA_AUTH'],
+      [403, 'JIRA_PERMISSION'],
+      [400, 'JIRA_CONNECTION'],
+    ])('keeps the code of an HTTP %i failure', async (status, code) => {
+      mockFetch.mockResolvedValue(mockResponse({}, status));
+
+      await expect(connector.findUser('dev@example.com')).rejects.toMatchObject({ code });
     });
   });
 

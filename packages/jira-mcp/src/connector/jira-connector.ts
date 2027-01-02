@@ -42,6 +42,7 @@ import type {
 import { DEFAULT_MEDIA_TYPE } from '../utils/media-type.js';
 import {
   AttachmentTooLargeError,
+  InvalidInputError,
   IssueNotFoundError,
   JiraAuthenticationError,
   JiraConnectionError,
@@ -66,6 +67,19 @@ const BULK_FETCH_CHUNK = 100;
 
 /** Account ids per `user/bulk` call; the endpoint caps the list at 128. */
 const USER_BULK_CHUNK = 100;
+
+/**
+ * Users per `user/search` lookup by email; the endpoint's documented default.
+ * A full page may hide further matches, so the lookup refuses it.
+ */
+const USER_LOOKUP_PAGE_SIZE = 50;
+
+/**
+ * The one answer for every refused user lookup. It must not say which check
+ * failed, because that would tell whether an account exists.
+ */
+const USER_LOOKUP_REFUSED =
+  'The e-mail address could not be matched to exactly one Jira user. Check the address and call again.';
 
 /** Fields requested during JQL search (lightweight). */
 const SEARCH_FIELDS = [
@@ -213,7 +227,8 @@ interface RawJiraField {
 
 interface RawJiraUser {
   readonly accountId: string;
-  readonly emailAddress?: string;
+  /** Missing or null when the person's privacy settings hide it. */
+  readonly emailAddress?: string | null;
   readonly displayName?: string;
   readonly active: boolean;
 }
@@ -296,6 +311,30 @@ const RawIssueAttachmentsSchema = z.object({
 // ---------------------------------------------------------------------------
 // JiraConnector
 // ---------------------------------------------------------------------------
+
+/**
+ * Pick the only account a `user/search` page proves to belong to `email`.
+ *
+ * The search also matches prefixes and display names, so a hit alone proves
+ * nothing. An exact address does. A hidden address (missing, null or empty)
+ * is accepted only when its account is the sole result.
+ *
+ * @returns The account id, or `undefined` when the page is not conclusive.
+ */
+function pickUnambiguousAccount(
+  users: readonly RawJiraUser[],
+  email: string,
+): string | undefined {
+  if (users.length >= USER_LOOKUP_PAGE_SIZE) {
+    return undefined;
+  }
+  const wanted = email.toLowerCase();
+  const exact = users.filter((u) => u.emailAddress?.toLowerCase() === wanted);
+  const candidates =
+    exact.length === 0 && users.every((u) => !u.emailAddress) ? users : exact;
+  const accountIds = new Set(candidates.map((u) => u.accountId));
+  return accountIds.size === 1 ? [...accountIds][0] : undefined;
+}
 
 /**
  * Map a Jira HTTP failure onto this package's error vocabulary.
@@ -653,24 +692,29 @@ export class JiraConnector {
   /**
    * Find a Jira user account ID by email address.
    *
-   * @throws {JiraConnectionError} If no user is found for the given email.
+   * @throws {InvalidInputError} Unless the search points to exactly one
+   *   account (see {@link pickUnambiguousAccount}). Every refusal carries the
+   *   same message.
    */
   async findUser(email: string): Promise<string> {
+    // Without an `@` only a display name can match, which proves nothing.
+    if (!email.includes('@')) {
+      throw new InvalidInputError(USER_LOOKUP_REFUSED);
+    }
+
     const users = await this.request<readonly RawJiraUser[]>(
       'GET',
       '/rest/api/3/user/search',
       undefined,
-      { query: email, maxResults: '1' },
+      { query: email, maxResults: String(USER_LOOKUP_PAGE_SIZE) },
     );
 
-    const firstUser = users?.[0];
-    if (!firstUser?.accountId) {
-      throw new JiraConnectionError(
-        `User not found for email: ${email}`,
-      );
+    const accountId = pickUnambiguousAccount(users ?? [], email);
+    if (!accountId) {
+      throw new InvalidInputError(USER_LOOKUP_REFUSED);
     }
 
-    return firstUser.accountId;
+    return accountId;
   }
 
   /**

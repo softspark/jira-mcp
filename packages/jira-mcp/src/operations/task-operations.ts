@@ -135,7 +135,8 @@ export class TaskOperations {
    *
    * @throws {InvalidInputError} When `internal: true` is asked for outside a
    *   service project, where Jira would store the flag and still show the
-   *   comment to everyone.
+   *   comment to everyone, or when an `@email` mention does not match
+   *   exactly one Jira user.
    */
   async addComment(
     taskKey: string,
@@ -222,6 +223,9 @@ export class TaskOperations {
    *
    * Looks up the user's account ID from their email address, then
    * assigns the issue and updates the cache.
+   *
+   * @throws {InvalidInputError} When the email does not match exactly one
+   *   Jira user. The task keeps its assignee.
    */
   async reassign(
     taskKey: string,

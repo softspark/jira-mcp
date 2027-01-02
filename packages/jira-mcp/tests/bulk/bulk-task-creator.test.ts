@@ -12,6 +12,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { BulkTaskCreator, EpicNotFoundError, EpicLinkFieldNotFoundError } from '../../src/bulk/bulk-task-creator';
+import { InvalidInputError } from '@softspark/atlassian-mcp-core';
 import { createMockConnector, asConnector } from '../fixtures/mocks';
 import type { BulkConfig } from '../../src/bulk/types';
 import type { JiraField, JiraIssue } from '../../src/connector/types';
@@ -323,6 +324,45 @@ describe('BulkTaskCreator', () => {
     // findUser should be called only ONCE for the same email
     expect(connector.findUser).toHaveBeenCalledOnce();
     expect(connector.findUser).toHaveBeenCalledWith('user@example.com');
+  });
+
+  it('fails only the tasks whose assignee is refused and looks each address up once', async () => {
+    connector.findUser.mockImplementation((email: string) =>
+      email === 'ghost@example.com'
+        ? Promise.reject(new InvalidInputError('lookup refused'))
+        : Promise.resolve('account-123'),
+    );
+
+    const result = await creator.execute(buildConfig({}, [
+      { summary: 'Refused 1', assignee: 'ghost@example.com' },
+      { summary: 'Refused 2', assignee: 'ghost@example.com' },
+      { summary: 'Fine', assignee: 'user@example.com' },
+    ]));
+
+    expect(result.results.map((r) => [r.summary, r.action, r.error])).toEqual([
+      ['Refused 1', 'failed', 'lookup refused'],
+      ['Refused 2', 'failed', 'lookup refused'],
+      ['Fine', 'created', null],
+    ]);
+    expect(connector.createIssue).toHaveBeenCalledOnce();
+    expect(connector.findUser).toHaveBeenCalledTimes(2);
+  });
+
+  it('does not update an existing task without the assignee that was refused', async () => {
+    connector.findUser.mockRejectedValue(new InvalidInputError('lookup refused'));
+    connector.searchIssues.mockResolvedValue([{ key: 'PROJ-50', summary: 'Existing task' }]);
+    const base = buildConfig({}, [
+      { summary: 'Existing task', priority: 'High', status: 'Done', assignee: 'ghost@example.com' },
+    ]);
+
+    const result = await creator.execute({
+      ...base,
+      options: { ...base.options, update_existing: true },
+    });
+
+    expect(result.results[0]).toMatchObject({ action: 'failed', error: 'lookup refused' });
+    expect(connector.updateIssue).not.toHaveBeenCalled();
+    expect(connector.doTransition).not.toHaveBeenCalled();
   });
 
   // -----------------------------------------------------------------------

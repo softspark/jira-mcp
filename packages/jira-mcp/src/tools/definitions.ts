@@ -17,7 +17,7 @@
 
 /** Appended to every markdown field that becomes ADF on a Jira write. */
 const MENTION_HINT =
-  ' Mention a user with @email (e.g. @jan.kowalski@example.com, looked up in Jira; an unknown address fails the call) or [~accountid:ID]. Plain @Name is not a mention.';
+  ' Mention a user with @email (e.g. @jan.kowalski@example.com, looked up in Jira; an address that does not match exactly one user fails the call) or [~accountid:ID]. Plain @Name is not a mention.';
 
 export interface ToolDefinition {
   readonly name: string;

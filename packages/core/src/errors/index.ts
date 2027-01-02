@@ -437,8 +437,8 @@ export class DeletionApprovalRequiredError extends ApprovalError {
  *
  * Covers a missing required argument, two arguments that exclude each other,
  * an update that names nothing to change, a value outside the accepted set or
- * format. Nothing was sent to Atlassian, and the message says what to pass
- * instead, so the caller can correct the call and repeat it. That is the whole
+ * format, an email that does not match exactly one user. Nothing was written
+ * to Atlassian, and the message says what to correct, so the caller can correct the call and repeat it. That is the whole
  * point of the code: `UNKNOWN_ERROR` reads as "something broke", and an agent
  * that sees it stops rather than fixing its own arguments.
  */

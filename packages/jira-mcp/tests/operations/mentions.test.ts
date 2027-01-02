@@ -9,7 +9,7 @@
 
 import { describe, it, expect, vi } from 'vitest';
 
-import { JiraConnectionError } from '@softspark/atlassian-mcp-core';
+import { InvalidInputError } from '@softspark/atlassian-mcp-core';
 import { createSimpleAdfDoc } from '@softspark/atlassian-mcp-core/test-fixtures';
 import { resolveEmailMentions } from '../../src/operations/mentions';
 import { TaskOperations } from '../../src/operations/task-operations';
@@ -24,7 +24,7 @@ function fakeDirectory(ids: Record<string, string>) {
   return vi.fn((email: string) => {
     const id = ids[email];
     return id === undefined
-      ? Promise.reject(new JiraConnectionError(`User not found for email: ${email}`))
+      ? Promise.reject(new InvalidInputError('lookup refused'))
       : Promise.resolve(id);
   });
 }
@@ -78,11 +78,11 @@ describe('resolveEmailMentions', () => {
     );
   });
 
-  it('fails instead of posting when an address is unknown', async () => {
+  it('fails instead of posting when an address is refused', async () => {
     const findUser = fakeDirectory({});
 
     await expect(resolveEmailMentions('hi @ghost@example.com', findUser)).rejects.toThrow(
-      /User not found for email: ghost@example.com/,
+      'lookup refused',
     );
   });
 });
@@ -116,12 +116,12 @@ describe('TaskOperations.addComment mentions', () => {
     ]);
   });
 
-  it('posts nothing when a mentioned address is unknown', async () => {
+  it('posts nothing when a mentioned address is refused', async () => {
     const connector = createMockConnector();
-    connector.findUser.mockRejectedValue(new JiraConnectionError('User not found for email: x@example.com'));
+    connector.findUser.mockRejectedValue(new InvalidInputError('lookup refused'));
     const ops = new TaskOperations(asConnector(connector), asCacheManager(createMockCacheManager()));
 
-    await expect(ops.addComment('PROJ-1', 'Hi @x@example.com')).rejects.toThrow(/User not found/);
+    await expect(ops.addComment('PROJ-1', 'Hi @x@example.com')).rejects.toThrow('lookup refused');
     expect(connector.addComment).not.toHaveBeenCalled();
   });
 });

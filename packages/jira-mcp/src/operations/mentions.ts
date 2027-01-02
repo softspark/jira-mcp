@@ -14,7 +14,7 @@
  * @module
  */
 
-/** Looks up an account id by email; throws when nobody matches. */
+/** Looks up an account id by email; throws unless exactly one user matches. */
 export type FindUserByEmail = (email: string) => Promise<string>;
 
 /** `@user@host.tld` not preceded by a word char, `@` or a backslash. */

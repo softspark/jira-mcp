@@ -56,6 +56,8 @@ interface ConfigSummary {
   readonly dry_run?: boolean;
   /** Non-fatal per-task problems, e.g. a status the workflow rejected. */
   readonly warnings?: readonly string[];
+  /** Why each failed task failed, e.g. an assignee that matches no one user. */
+  readonly errors?: readonly string[];
 }
 
 function shapeConfig(config: MonthlyConfigResult): ConfigSummary {
@@ -72,6 +74,9 @@ function shapeConfig(config: MonthlyConfigResult): ConfigSummary {
     const warnings = config.result.results
       .filter((task) => task.warning !== null)
       .map((task) => `${task.issue_key ?? task.summary}: ${task.warning ?? ''}`);
+    const errors = config.result.results
+      .filter((task) => task.error !== null)
+      .map((task) => `${task.summary}: ${task.error ?? ''}`);
 
     return {
       project_key: config.projectKey,
@@ -80,6 +85,7 @@ function shapeConfig(config: MonthlyConfigResult): ConfigSummary {
       summary: config.result.summary,
       dry_run: config.result.dry_run,
       ...(warnings.length > 0 ? { warnings } : {}),
+      ...(errors.length > 0 ? { errors } : {}),
     };
   }
 

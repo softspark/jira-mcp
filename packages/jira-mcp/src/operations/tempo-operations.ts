@@ -159,10 +159,10 @@ export class TempoOperations {
    * Applying them twice costs nothing and keeps the result the same
    * whichever endpoint answered.
    *
-   * @throws {InvalidInputError} On a malformed date range or a task key
-   *   outside the given project.
-   * @throws {JiraConnectionError} When a filter names an issue or user Jira
-   *   cannot find.
+   * @throws {InvalidInputError} On a malformed date range, a task key outside
+   *   the given project, or a user email that does not match one Jira user.
+   * @throws {JiraConnectionError} When a filter names an issue Jira cannot
+   *   find.
    */
   async searchWorklogs(
     filter: TempoWorklogFilter,

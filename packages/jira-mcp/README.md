@@ -11,7 +11,7 @@
 
 ## What's New in v1.19.0
 
-- **Mentions that actually tag people.** Write `@jan.kowalski@example.com` in a comment (`add_task_comment`, `add_templated_comment`) or a description (`create_task`, `update_task`) and the person is tagged and notified. Until now every `@Name` reached Jira as plain text. Each address is looked up once; an unknown one fails the call before anything is posted.
+- **Mentions that actually tag people.** Write `@jan.kowalski@example.com` in a comment (`add_task_comment`, `add_templated_comment`) or a description (`create_task`, `update_task`) and the person is tagged and notified. Until now every `@Name` reached Jira as plain text. Each address is looked up once; one that does not match exactly one Jira user fails the call before anything is posted.
 - **`[~accountid:ID]` works too**, with no lookup, and `[Label|~accountid:ID]` keeps a fallback label. Code spans, fenced blocks and `\@` keep an address literal. A plain `@Jan` is still just text.
 - **Reads keep the account id.** `get_task_details` shows a mention as `[@Name|~accountid:ID]` instead of a bare `@Name`, so editing a description no longer strips its mentions.
 - From 1.18.2: the comment-approval hook shows the audience (internal note, public reply, role or group), and the hook URL is `https://raw.githubusercontent.com/softspark/jira-mcp/main/packages/jira-mcp/hooks/jira-mcp-hooks.json`. See [AI Toolkit Hooks](#ai-toolkit-hooks).
@@ -132,6 +132,8 @@ That unlocks `search_tempo_worklogs` and `get_tempo_report`. Without it every ot
 | `list_task_attachments` | List an issue's attachments (metadata only) | `task_key` |
 
 Pass labels as an array of strings and template variables as an object with string values. To unassign a task, omit `assignee_email` or pass an empty string. The server rejects `null`.
+
+An email (`assignee_email`, `user_email`, an `@email` mention) must match exactly one Jira user. Otherwise the call answers `INVALID_INPUT` and nothing is written.
 
 ## Comment Templates
 
@@ -301,7 +303,7 @@ src/
 
 **Typed error hierarchy** -- 34 error classes with machine-readable codes. Every tool returns structured `{ success, error, code }` responses. No stack traces leak to MCP clients.
 
-**Strict TypeScript** -- `strict: true`, no `any`, `readonly` interfaces, Zod validation at all boundaries, 1310 tests across 96 test files.
+**Strict TypeScript** -- `strict: true`, no `any`, `readonly` interfaces, Zod validation at all boundaries, 1376 tests across 97 test files.
 
 ## Documentation
 

@@ -22,7 +22,6 @@ import { DEFAULT_LANGUAGE } from '@softspark/atlassian-mcp-core';
 import type { BulkConfig, BulkOptions, BulkResult, TaskAction, TaskConfig, TaskResult } from './types.js';
 import {
   markdownToAdf,
-  JiraConnectionError,
   JiraMcpError,
 } from '@softspark/atlassian-mcp-core';
 import { escapeJql } from '../utils/jql.js';
@@ -74,7 +73,8 @@ export class EpicLinkFieldNotFoundError extends JiraMcpError {
  */
 export class BulkTaskCreator {
   private epicLinkFieldId: string | null = null;
-  private readonly assigneeCache = new Map<string, string>();
+  /** One lookup per address, kept with its failure so every task reports it. */
+  private readonly assigneeLookups = new Map<string, Promise<string>>();
 
   constructor(
     private readonly connector: JiraConnector,
@@ -127,8 +127,8 @@ export class BulkTaskCreator {
       try {
         await this.resolveAssignee(email);
       } catch {
-        // Resolution failure is non-fatal here; the individual task will
-        // report the error when it tries to use the unresolved email.
+        // Resolution failure is non-fatal here; each task that names this
+        // assignee fails with the same error before it writes anything.
       }
     }
 
@@ -233,21 +233,22 @@ export class BulkTaskCreator {
   /**
    * Resolve an email address to a Jira account ID.
    *
-   * Results are cached so repeated lookups for the same email are free.
+   * The outcome is cached, a failure included, so each email is looked up
+   * once per batch.
    *
    * @param email - User email address.
    * @returns Jira account ID.
-   * @throws {JiraConnectionError} When the user cannot be found.
+   * @throws {InvalidInputError} When the email does not point to one user.
    */
-  private async resolveAssignee(email: string): Promise<string> {
-    const cached = this.assigneeCache.get(email);
-    if (cached !== undefined) {
-      return cached;
+  private resolveAssignee(email: string): Promise<string> {
+    const known = this.assigneeLookups.get(email);
+    if (known !== undefined) {
+      return known;
     }
 
-    const accountId = await this.connector.findUser(email);
-    this.assigneeCache.set(email, accountId);
-    return accountId;
+    const lookup = this.connector.findUser(email);
+    this.assigneeLookups.set(email, lookup);
+    return lookup;
   }
 
   // -----------------------------------------------------------------------
@@ -412,14 +413,8 @@ export class BulkTaskCreator {
 
     // Assignee
     if (task.assignee) {
-      const accountId = this.assigneeCache.get(task.assignee);
-      if (accountId !== undefined) {
-        fields['assignee'] = { accountId };
-      } else {
-        throw new JiraConnectionError(
-          `Assignee not resolved: ${task.assignee}`,
-        );
-      }
+      const accountId = await this.resolveAssignee(task.assignee);
+      fields['assignee'] = { accountId };
     }
 
     // Epic Link
@@ -479,10 +474,8 @@ export class BulkTaskCreator {
     }
 
     if (task.assignee) {
-      const accountId = this.assigneeCache.get(task.assignee);
-      if (accountId !== undefined) {
-        fields['assignee'] = { accountId };
-      }
+      const accountId = await this.resolveAssignee(task.assignee);
+      fields['assignee'] = { accountId };
     }
 
     if (epicLinkFieldId) {
@@ -618,10 +611,7 @@ export class BulkTaskCreator {
     email: string,
     delayMs: number,
   ): Promise<void> {
-    const accountId = this.assigneeCache.get(email);
-    if (accountId === undefined) {
-      return;
-    }
+    const accountId = await this.resolveAssignee(email);
 
     if (delayMs > 0) {
       await sleep(delayMs);
