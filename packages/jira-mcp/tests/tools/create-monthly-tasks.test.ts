@@ -17,7 +17,8 @@ import { tmpdir } from 'node:os';
 import { handleCreateMonthlyTasks } from '../../src/tools/create-monthly-tasks';
 import type { CreateMonthlyDeps } from '../../src/cli/commands/create-monthly';
 import type { BulkResult } from '../../src/bulk/types';
-import type { JiraConfig } from '@softspark/atlassian-mcp-core';
+import { JiraConnectionError, type JiraConfig } from '@softspark/atlassian-mcp-core';
+import { createMockConnector } from '../fixtures/mocks';
 
 let tempDir: string;
 let templatesDir: string;
@@ -210,5 +211,125 @@ describe('handleCreateMonthlyTasks', () => {
     const configs = payload['configs'] as Array<Record<string, unknown>>;
     expect(configs[0]?.['status']).toBe('error');
     expect(String(configs[0]?.['error'])).toMatch(/Invalid config/);
+  });
+});
+
+describe('errors in the answer', () => {
+  const MARKER = 'marker-7f3a /srv/acme-app/private';
+  const NEUTRAL = 'An unexpected error occurred.';
+  const TYPED = 'Jira API error (400).';
+
+  type Connector = ReturnType<typeof createMockConnector>;
+
+  async function run(
+    arrange: (connector: Connector, getConnector: ReturnType<typeof vi.fn>) => void,
+  ): Promise<{ text: string; config: Record<string, unknown> }> {
+    const connector = createMockConnector();
+    connector.getFields.mockResolvedValue([
+      { id: 'customfield_10014', name: 'Epic Link', custom: true },
+    ]);
+    connector.searchIssues.mockResolvedValue([]);
+    connector.createIssue.mockResolvedValue({ key: 'DEMO-9', id: '9', url: 'https://example.atlassian.net/browse/DEMO-9' });
+    connector.getTransitions.mockResolvedValue([{ id: '1', name: 'Finish', toStatus: 'Done' }]);
+    const getConnector = vi.fn().mockReturnValue(connector);
+    arrange(connector, getConnector);
+
+    const result = await handleCreateMonthlyTasks(
+      { execute: true },
+      {
+        createMonthlyDeps: {
+          templatesDir,
+          loadConfig: vi.fn().mockResolvedValue(buildJiraConfig()),
+          createPool: vi.fn().mockReturnValue({ getConnector }),
+        },
+      },
+    );
+    const text = String((result.content[0] as { text: string }).text);
+    const payload = JSON.parse(text) as { configs: Record<string, unknown>[] };
+    return { text, config: payload.configs[0] ?? {} };
+  }
+
+  async function writeRaw(content: string): Promise<void> {
+    await mkdir(join(templatesDir, 'demo'), { recursive: true });
+    await writeFile(join(templatesDir, 'demo', 'monthly_admin.json'), content);
+  }
+
+  const PLACES: ReadonlyArray<
+    readonly [
+      string,
+      (error: Error) => Parameters<typeof run>[0],
+      (message: string) => Record<string, unknown>,
+    ]
+  > = [
+    [
+      'a failed task',
+      (error) => (connector) => connector.createIssue.mockRejectedValue(error),
+      (message) => ({ errors: [`Report: ${message}`] }),
+    ],
+    [
+      'unreadable transitions',
+      (error) => (connector) => connector.getTransitions.mockRejectedValue(error),
+      (message) => ({
+        warnings: [`DEMO-9: Could not read transitions while moving to "Done": ${message}`],
+      }),
+    ],
+    [
+      'a failed transition',
+      (error) => (connector) => connector.doTransition.mockRejectedValue(error),
+      (message) => ({ warnings: [`DEMO-9: Transition "Finish" to "Done" failed: ${message}`] }),
+    ],
+    [
+      'the Epic Link lookup',
+      (error) => (connector) => connector.getFields.mockRejectedValue(error),
+      (message) => ({ status: 'error', error: `Failed to fetch fields from Jira: ${message}` }),
+    ],
+    [
+      'a whole config',
+      (error) => (_connector, getConnector) =>
+        getConnector.mockImplementation(() => {
+          throw error;
+        }),
+      (message) => ({ status: 'error', error: message }),
+    ],
+  ];
+
+  beforeEach(async () => {
+    await writeRaw(
+      JSON.stringify({ epic_key: 'DEMO-2', tasks: [{ summary: 'Report', status: 'Done' }] }),
+    );
+  });
+
+  it.each(PLACES)('hides an unexpected message from %s', async (_place, arrange, expected) => {
+    const { text, config } = await run(arrange(new Error(MARKER)));
+
+    expect(text).not.toContain('marker-7f3a');
+    expect(config).toMatchObject(expected(NEUTRAL));
+  });
+
+  it.each(PLACES)('keeps a typed message from %s', async (_place, arrange, expected) => {
+    const { config } = await run(arrange(new JiraConnectionError(TYPED)));
+
+    expect(config).toMatchObject(expected(TYPED));
+  });
+
+  it('says that monthly_admin.json is not valid JSON', async () => {
+    await writeRaw('{ "epic_key": "DEMO-2", }');
+
+    const { config } = await run(() => undefined);
+
+    expect(config['status']).toBe('error');
+    expect(config['error']).toMatch(/^Invalid JSON in monthly_admin\.json: .*JSON/);
+  });
+
+  it('says that monthly_admin.json cannot be read, without the system message', async () => {
+    await rm(join(templatesDir, 'demo', 'monthly_admin.json'));
+    await mkdir(join(templatesDir, 'demo', 'monthly_admin.json'));
+
+    const { text, config } = await run(() => undefined);
+
+    expect(config['error']).toBe(
+      'Could not read monthly_admin.json. Check that it is a file this user may read.',
+    );
+    expect(text).not.toContain('EISDIR');
   });
 });

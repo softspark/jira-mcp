@@ -81,6 +81,11 @@ export interface TaskResult {
    * such as a requested status that the workflow would not allow.
    */
   readonly warning: string | null;
+  /**
+   * The thrown value behind `error` or `warning`. For the terminal only: its
+   * message may hold private details, so no tool answer includes it.
+   */
+  readonly cause?: unknown;
 }
 
 /**

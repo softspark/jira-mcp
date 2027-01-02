@@ -576,7 +576,10 @@ describe('BulkTaskCreator', () => {
     const result = await creator.execute(config);
 
     expect(result.results[0]!.action).toBe('created');
-    expect(result.results[0]!.warning).toContain('403 Forbidden');
+    expect(result.results[0]!.warning).toBe(
+      'Transition "Start Progress" to "In Progress" failed: An unexpected error occurred.',
+    );
+    expect(result.results[0]!.cause).toEqual(new Error('403 Forbidden'));
   });
 
   // -----------------------------------------------------------------------
@@ -679,7 +682,8 @@ describe('BulkTaskCreator', () => {
     expect(result.summary.failed).toBe(1);
     expect(result.summary.created).toBe(1);
     expect(result.results[0]!.action).toBe('failed');
-    expect(result.results[0]!.error).toBe('API rate limit exceeded');
+    expect(result.results[0]!.error).toBe('An unexpected error occurred.');
+    expect(result.results[0]!.cause).toEqual(new Error('API rate limit exceeded'));
     expect(result.results[1]!.action).toBe('created');
   });
 

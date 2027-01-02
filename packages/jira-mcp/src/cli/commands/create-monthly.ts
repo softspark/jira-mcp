@@ -19,13 +19,17 @@
 
 import type { Command } from 'commander';
 
-import type { JiraConfig } from '@softspark/atlassian-mcp-core';
+import {
+  ConfigValidationError,
+  toPublicError,
+  type JiraConfig,
+} from '@softspark/atlassian-mcp-core';
 import type { JiraConnector } from '../../connector/jira-connector.js';
 import type { BulkResult } from '../../bulk/types.js';
 import { BulkConfigSchema } from '../../bulk/schema.js';
 import { replacePlaceholders } from '../../bulk/placeholder.js';
 import { BulkTaskCreator } from '../../bulk/bulk-task-creator.js';
-import { formatBulkResult } from '../../bulk/result-formatter.js';
+import { formatBulkResult, formatHiddenCause } from '../../bulk/result-formatter.js';
 import { loadConfig } from '@softspark/atlassian-mcp-core';
 import { InstancePool } from '../../connector/instance-pool.js';
 import { GLOBAL_TASK_TEMPLATES_DIR } from '../../paths.js';
@@ -47,6 +51,8 @@ export interface MonthlyConfigResult {
   readonly configPath: string;
   readonly result?: BulkResult;
   readonly error?: string;
+  /** The thrown value behind `error`, for the terminal only. */
+  readonly cause?: unknown;
 }
 
 /** Aggregate result of the create-monthly command. */
@@ -127,6 +133,35 @@ export async function discoverMonthlyConfigs(
   return results;
 }
 
+/**
+ * Read one monthly config as JSON.
+ *
+ * @throws {ConfigValidationError} When the file cannot be read or parsed, so
+ *   the answer tells the user which file to correct and where.
+ */
+async function readMonthlyJson(configPath: string): Promise<unknown> {
+  const { readFile } = await import('node:fs/promises');
+
+  let raw: string;
+  try {
+    raw = await readFile(configPath, 'utf-8');
+  } catch (cause: unknown) {
+    throw new ConfigValidationError(
+      'Could not read monthly_admin.json. Check that it is a file this user may read.',
+      { cause },
+    );
+  }
+
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch (cause: unknown) {
+    const detail = cause instanceof Error ? cause.message : String(cause);
+    throw new ConfigValidationError(
+      `Invalid JSON in monthly_admin.json: ${detail}`,
+    );
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Handler
 // ---------------------------------------------------------------------------
@@ -142,8 +177,6 @@ export async function handleCreateMonthly(
   options: { readonly execute?: boolean; readonly project?: string },
   deps?: CreateMonthlyDeps,
 ): Promise<CreateMonthlyResult> {
-  const { readFile } = await import('node:fs/promises');
-
   // Step 1 -- discover configs
   const configs = await discoverMonthlyConfigs(
     options.project,
@@ -169,8 +202,7 @@ export async function handleCreateMonthly(
   for (const discovered of configs) {
     try {
       // Read and parse
-      const raw = await readFile(discovered.configPath, 'utf-8');
-      const json: unknown = JSON.parse(raw);
+      const json = await readMonthlyJson(discovered.configPath);
 
       // Validate
       const parseResult = BulkConfigSchema.safeParse(json);
@@ -229,11 +261,11 @@ export async function handleCreateMonthly(
         result,
       });
     } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
       results.push({
         projectKey: discovered.projectKey,
         configPath: discovered.configPath,
-        error: message,
+        error: toPublicError(err).message,
+        cause: err,
       });
       totalFailed++;
     }
@@ -256,7 +288,7 @@ export async function handleCreateMonthly(
  * @param result - Aggregate monthly result.
  * @returns Multi-line human-readable string.
  */
-function formatMonthlyResult(result: CreateMonthlyResult): string {
+export function formatMonthlyResult(result: CreateMonthlyResult): string {
   const lines: string[] = [];
 
   if (result.totalProcessed === 0) {
@@ -271,7 +303,7 @@ function formatMonthlyResult(result: CreateMonthlyResult): string {
     lines.push(`--- ${config.projectKey} ---`);
 
     if (config.error) {
-      lines.push(`  Error: ${config.error}`);
+      lines.push(`  Error: ${config.error}${formatHiddenCause(config.cause)}`);
     } else if (config.result) {
       lines.push(formatBulkResult(config.result));
     }

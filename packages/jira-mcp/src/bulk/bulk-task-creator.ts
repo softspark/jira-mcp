@@ -23,6 +23,7 @@ import type { BulkConfig, BulkOptions, BulkResult, TaskAction, TaskConfig, TaskR
 import {
   markdownToAdf,
   JiraMcpError,
+  toPublicError,
 } from '@softspark/atlassian-mcp-core';
 import { escapeJql } from '../utils/jql.js';
 
@@ -40,6 +41,11 @@ function sleep(ms: number): Promise<void> {
 }
 
 
+/** What moving an issue to its status adds to the task's result. */
+type StatusOutcome = Pick<TaskResult, 'warning' | 'cause'>;
+
+const NO_WARNING: StatusOutcome = { warning: null };
+
 // ---------------------------------------------------------------------------
 // Error subclasses
 // ---------------------------------------------------------------------------
@@ -54,8 +60,8 @@ export class EpicNotFoundError extends JiraMcpError {
 
 /** Raised when the Epic Link custom field cannot be discovered. */
 export class EpicLinkFieldNotFoundError extends JiraMcpError {
-  constructor(message: string) {
-    super(message, 'EPIC_LINK_FIELD_NOT_FOUND');
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, 'EPIC_LINK_FIELD_NOT_FOUND', options);
     this.name = 'EpicLinkFieldNotFoundError';
   }
 }
@@ -196,10 +202,9 @@ export class BulkTaskCreator {
     try {
       fields = await this.connector.getFields();
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : String(error);
       throw new EpicLinkFieldNotFoundError(
-        `Failed to fetch fields from Jira: ${message}`,
+        `Failed to fetch fields from Jira: ${toPublicError(error).message}`,
+        { cause: error },
       );
     }
 
@@ -293,7 +298,7 @@ export class BulkTaskCreator {
 
       if (existingKey !== null) {
         if (options.update_existing) {
-          const warning = await this.updateTask(
+          const outcome = await this.updateTask(
             existingKey,
             task,
             epicKey,
@@ -306,7 +311,7 @@ export class BulkTaskCreator {
             action: 'updated',
             error: null,
             url: `${this.connector.instanceUrl}/browse/${existingKey}`,
-            warning,
+            ...outcome,
           };
         }
 
@@ -330,9 +335,9 @@ export class BulkTaskCreator {
       );
 
       // Transition to target status if specified
-      const warning = task.status
+      const outcome = task.status
         ? await this.applyStatusPath(created.key, task.status)
-        : null;
+        : NO_WARNING;
 
       // Force re-assign to override Jira automation rules
       if (options.force_reassign && task.assignee) {
@@ -349,18 +354,17 @@ export class BulkTaskCreator {
         action: 'created',
         error: null,
         url: created.url,
-        warning,
+        ...outcome,
       };
     } catch (error: unknown) {
-      const message =
-        error instanceof Error ? error.message : String(error);
       return {
         summary: effectiveSummary,
         issue_key: null,
         action: 'failed',
-        error: message,
+        error: toPublicError(error).message,
         url: null,
         warning: null,
+        cause: error,
       };
     }
   }
@@ -438,8 +442,8 @@ export class BulkTaskCreator {
    * @param epicKey          - Parent epic key.
    * @param epicLinkFieldId  - Custom field ID for Epic Link.
    * @param options          - Bulk options (language, etc.).
-   * @returns A warning when the requested status could not be applied,
-   *          `null` otherwise.
+   * @returns The warning when the requested status could not be applied, and
+   *          the error behind it.
    */
   private async updateTask(
     issueKey: string,
@@ -447,7 +451,7 @@ export class BulkTaskCreator {
     epicKey: string,
     epicLinkFieldId: string | null,
     options: BulkOptions,
-  ): Promise<string | null> {
+  ): Promise<StatusOutcome> {
     const effectiveDescription = this.selectDescription(
       task,
       options.language,
@@ -491,7 +495,7 @@ export class BulkTaskCreator {
       return this.applyStatusPath(issueKey, task.status);
     }
 
-    return null;
+    return NO_WARNING;
   }
 
   // -----------------------------------------------------------------------
@@ -548,13 +552,14 @@ export class BulkTaskCreator {
    *
    * @param issueKey - Issue to transition.
    * @param status   - Target status name, or an ordered path of names.
-   * @returns A warning message when the path could not be completed,
-   *          `null` when every step succeeded.
+   * @returns A warning when the path could not be completed, with the error
+   *          behind it if one was thrown. `warning` is `null` when every step
+   *          succeeded.
    */
   private async applyStatusPath(
     issueKey: string,
     status: string | readonly string[],
-  ): Promise<string | null> {
+  ): Promise<StatusOutcome> {
     const path = typeof status === 'string' ? [status] : status;
 
     for (const [index, statusName] of path.entries()) {
@@ -562,9 +567,10 @@ export class BulkTaskCreator {
       try {
         transitions = await this.connector.getTransitions(issueKey);
       } catch (error: unknown) {
-        const message =
-          error instanceof Error ? error.message : String(error);
-        return `Could not read transitions while moving to "${statusName}": ${message}`;
+        return {
+          warning: `Could not read transitions while moving to "${statusName}": ${toPublicError(error).message}`,
+          cause: error,
+        };
       }
 
       const match = transitions.find(
@@ -577,19 +583,22 @@ export class BulkTaskCreator {
           index === 0
             ? ''
             : ` (stopped after reaching "${path[index - 1] ?? ''}")`;
-        return `Status "${statusName}" is not reachable${reached}. Available from here: ${available || '(none)'}`;
+        return {
+          warning: `Status "${statusName}" is not reachable${reached}. Available from here: ${available || '(none)'}`,
+        };
       }
 
       try {
         await this.connector.doTransition(issueKey, match.id);
       } catch (error: unknown) {
-        const message =
-          error instanceof Error ? error.message : String(error);
-        return `Transition "${match.name}" to "${statusName}" failed: ${message}`;
+        return {
+          warning: `Transition "${match.name}" to "${statusName}" failed: ${toPublicError(error).message}`,
+          cause: error,
+        };
       }
     }
 
-    return null;
+    return NO_WARNING;
   }
 
   // -----------------------------------------------------------------------

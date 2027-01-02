@@ -733,6 +733,8 @@ Per-project errors do not abort the whole call; they are reported in the `config
 
 A single failed task does not stop the others. It counts in `summary.failed`, and the project's `errors` list carries `"<task summary>: <reason>"` for it. `status` stays `"success"`, so check `summary.failed`. A task whose `assignee` does not match exactly one user fails this way. It is neither created nor, with `update_existing`, partly updated. A dry run does not report it.
 
+A `monthly_admin.json` that is not valid JSON, fails the schema or cannot be read is reported in the project's `error` with what to correct.
+
 **Parameters**
 
 | Parameter | Type | Required | Default | Description |
@@ -1080,7 +1082,7 @@ Jira returns an empty result when the configured account lacks the *Browse users
 
 Jira returns `success: false` and `code: "INVALID_INPUT"` for argument validation failures, including missing required fields and malformed lists. Unknown tool names and unsupported `group_by` values stay out of the error message.
 
-Jira, Confluence and Tempo HTTP errors omit response bodies and request paths. Unexpected failures return the message “An unexpected error occurred.”
+Jira, Confluence and Tempo HTTP errors omit response bodies and request paths. Unexpected failures return the message “An unexpected error occurred.” `create_monthly_tasks` applies the same rule to every `error`, `errors` and `warnings` entry. The CLI prints the hidden cause.
 
 `UNKNOWN_ERROR` is what remains for a failure that is not one of the classes above, which means a bug or a condition nobody anticipated. Before v1.16.1 every input check answered with it too, because the handlers raised a bare `Error`. `packages/core/tests/typed-errors.test.ts` now fails the build on a bare `new Error(` anywhere a tool call can reach.
 

@@ -34,6 +34,9 @@ Versioning follows [Semantic Versioning](https://semver.org/).
 - HTTP errors keep their codes and omit provider response text and request
   paths. Unexpected failures return `UNKNOWN_ERROR` with the message
   “An unexpected error occurred.”
+- `create_monthly_tasks` hides the message of an unexpected error in its
+  errors and warnings behind the same sentence. The CLI commands `create` and
+  `create-monthly` still print the cause.
 - Both published bundles ship patched libraries: zod 4.6.7 (was 4.3.6),
   `@modelcontextprotocol/sdk` 1.32.3 (was 1.29.0), ajv 8.21.0 (was 8.18.0)
   and fast-uri 3.1.9 (was 3.1.2). `npm audit --omit=dev` reported nothing
@@ -49,6 +52,8 @@ Versioning follows [Semantic Versioning](https://semver.org/).
   when the lookup failed. That task now fails and stays unchanged.
 - `create_monthly_tasks` returns an `errors` list with the reason for each
   failed task. It used to return only their number.
+- An invalid or unreadable `monthly_admin.json` answers with a message that
+  names the file and, for JSON, what is wrong with it.
 - `scripts/validate_counts.py --full` fails when it cannot check the test
   count. It used to print "skipped" and exit 0 when npx was missing, vitest
   timed out, a test failed or the output had no summary line, so the release

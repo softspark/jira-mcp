@@ -14,7 +14,7 @@
 
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js';
 
-import { JiraMcpError } from '../errors/index.js';
+import { toPublicError } from '../errors/index.js';
 
 /** Re-export the SDK's CallToolResult as the standard tool return type. */
 export type ToolResult = CallToolResult;
@@ -53,13 +53,10 @@ export function success(data: Readonly<Record<string, unknown>>): ToolResult {
 /**
  * Build an error response from an unknown thrown value.
  *
- * If the error is a {@link JiraMcpError}, its `code` is included; otherwise
- * the code defaults to `UNKNOWN_ERROR`.
+ * {@link toPublicError} decides which message and `code` the client sees.
  */
 export function failure(error: unknown): ToolResult {
-  const { message, code } = error instanceof JiraMcpError
-    ? error
-    : { message: 'An unexpected error occurred.', code: 'UNKNOWN_ERROR' };
+  const { message, code } = toPublicError(error);
   return {
     content: [
       {

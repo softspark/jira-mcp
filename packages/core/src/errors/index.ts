@@ -53,11 +53,31 @@
 export class JiraMcpError extends Error {
   readonly code: string;
 
-  constructor(message: string, code: string) {
-    super(message);
+  constructor(message: string, code: string, options?: ErrorOptions) {
+    super(message, options);
     this.name = 'JiraMcpError';
     this.code = code;
   }
+}
+
+/** What a tool's answer may say about an error. */
+export interface PublicError {
+  readonly message: string;
+  readonly code: string;
+}
+
+/**
+ * Reduce a thrown value to what an MCP client may see.
+ *
+ * A {@link JiraMcpError} was written for the caller and keeps its message.
+ * Anything else can carry paths, hosts or provider text, so it is replaced by
+ * one neutral sentence. Every place that puts an error into a tool's answer
+ * goes through here.
+ */
+export function toPublicError(error: unknown): PublicError {
+  return error instanceof JiraMcpError
+    ? { message: error.message, code: error.code }
+    : { message: 'An unexpected error occurred.', code: 'UNKNOWN_ERROR' };
 }
 
 // ---------------------------------------------------------------------------
@@ -66,8 +86,8 @@ export class JiraMcpError extends Error {
 
 /** Base class for configuration-related errors. */
 export class ConfigError extends JiraMcpError {
-  constructor(message: string, code = 'CONFIG_ERROR') {
-    super(message, code);
+  constructor(message: string, code = 'CONFIG_ERROR', options?: ErrorOptions) {
+    super(message, code, options);
     this.name = 'ConfigError';
   }
 }
@@ -96,8 +116,8 @@ export class ConfigNotFoundError extends ConfigError {
  *  - default_project referencing a non-existent project
  */
 export class ConfigValidationError extends ConfigError {
-  constructor(message: string) {
-    super(message, 'CONFIG_VALIDATION');
+  constructor(message: string, options?: ErrorOptions) {
+    super(message, 'CONFIG_VALIDATION', options);
     this.name = 'ConfigValidationError';
   }
 }

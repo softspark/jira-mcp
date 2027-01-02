@@ -25,11 +25,11 @@ import type { BulkResult } from '../../bulk/types.js';
 import { BulkConfigSchema } from '../../bulk/schema.js';
 import { replacePlaceholders } from '../../bulk/placeholder.js';
 import { BulkTaskCreator } from '../../bulk/bulk-task-creator.js';
-import { formatBulkResult } from '../../bulk/result-formatter.js';
+import { formatBulkResult, formatHiddenCause } from '../../bulk/result-formatter.js';
 import { loadConfig } from '@softspark/atlassian-mcp-core';
 import { InstancePool } from '../../connector/instance-pool.js';
 import { GLOBAL_TASK_TEMPLATES_DIR } from '../../paths.js';
-import { info, error } from '@softspark/atlassian-mcp-core';
+import { info, error, JiraMcpError } from '@softspark/atlassian-mcp-core';
 
 // ---------------------------------------------------------------------------
 // Dependency injection interface
@@ -209,7 +209,7 @@ export function registerCreateCommand(parent: Command): void {
         info(formatBulkResult(result));
       } catch (err: unknown) {
         const message = err instanceof Error ? err.message : String(err);
-        error(message);
+        error(`${message}${err instanceof JiraMcpError ? formatHiddenCause(err) : ''}`);
         process.exitCode = 1;
       }
     });

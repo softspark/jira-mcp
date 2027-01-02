@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import {
   handleCreateMonthly,
   discoverMonthlyConfigs,
+  formatMonthlyResult,
 } from '../../../src/cli/commands/create-monthly';
 import type { CreateMonthlyDeps } from '../../../src/cli/commands/create-monthly';
 import type { BulkResult } from '../../../src/bulk/types';
@@ -271,6 +272,22 @@ describe('handleCreateMonthly', () => {
       expect.objectContaining({
         options: expect.objectContaining({ dry_run: false }),
       }),
+    );
+  });
+});
+
+describe('formatMonthlyResult', () => {
+  it('names the cause of an unexpected error in the terminal', async () => {
+    await createTemplateConfig('demo', 'DEMO-2');
+    const execute = vi.fn().mockRejectedValue(new Error('socket closed'));
+
+    const result = await handleCreateMonthly(
+      {},
+      buildDeps({ createBulkCreator: vi.fn().mockReturnValue({ execute }) }),
+    );
+
+    expect(formatMonthlyResult(result)).toContain(
+      'Error: An unexpected error occurred. (cause: socket closed)',
     );
   });
 });

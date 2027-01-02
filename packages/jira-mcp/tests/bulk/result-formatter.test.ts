@@ -10,9 +10,11 @@ import { describe, it, expect } from 'vitest';
 
 import {
   formatBulkResult,
+  formatHiddenCause,
   formatTaskResult,
 } from '../../src/bulk/result-formatter';
 import type { BulkResult, TaskResult } from '../../src/bulk/types';
+import { ConfigValidationError, InvalidInputError } from '@softspark/atlassian-mcp-core';
 
 function createBulkResult(overrides?: Partial<BulkResult>): BulkResult {
   return {
@@ -40,6 +42,36 @@ function createTaskResult(overrides?: Partial<TaskResult>): TaskResult {
     ...overrides,
   };
 }
+
+describe('hidden causes in the terminal', () => {
+  it.each([
+    ['an unexpected error', new Error('socket closed'), ' (cause: socket closed)'],
+    [
+      'the cause of a typed error',
+      new ConfigValidationError('Could not read it.', { cause: new Error('EACCES') }),
+      ' (cause: EACCES)',
+    ],
+    ['a typed error that says it all', new InvalidInputError('Bad address.'), ''],
+    ['no error', undefined, ''],
+  ])('formats %s', (_case, error, expected) => {
+    expect(formatHiddenCause(error)).toBe(expected);
+  });
+
+  it('follows both the error and the warning of a task', () => {
+    const cause = new Error('socket closed');
+    const output = formatBulkResult(
+      createBulkResult({
+        results: [
+          createTaskResult({ summary: 'A', action: 'failed', error: 'Hidden.', cause }),
+          createTaskResult({ summary: 'B', warning: 'Not moved.', cause }),
+        ],
+      }),
+    );
+
+    expect(output).toContain('A - Hidden. (cause: socket closed)');
+    expect(output).toContain('! Not moved. (cause: socket closed)');
+  });
+});
 
 describe('formatBulkResult', () => {
   it('includes DRY RUN header for dry runs', () => {

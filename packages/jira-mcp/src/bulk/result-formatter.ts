@@ -5,11 +5,27 @@
 /**
  * Formatters for bulk operation results.
  *
- * Produces human-readable, CLI-friendly text output suitable for
- * MCP tool responses.
+ * Produces human-readable text for the terminal. It names hidden causes, so
+ * it must not feed an MCP tool response.
  */
 
+import { JiraMcpError } from '@softspark/atlassian-mcp-core';
+
 import type { BulkResult, TaskResult } from './types.js';
+
+/**
+ * Name the cause that an error's public message leaves out.
+ *
+ * @param error - The thrown value behind a message.
+ * @returns ` (cause: ...)` to append to the message, or an empty string when
+ *          the message already says it all.
+ */
+export function formatHiddenCause(error: unknown): string {
+  const hidden = error instanceof JiraMcpError ? error.cause : error;
+  return hidden instanceof Error && !(hidden instanceof JiraMcpError)
+    ? ` (cause: ${hidden.message})`
+    : '';
+}
 
 /**
  * Format a complete bulk result into multi-line CLI output.
@@ -28,10 +44,11 @@ export function formatBulkResult(result: BulkResult): string {
   for (const task of result.results) {
     const status = task.action.toUpperCase();
     const key = task.issue_key ?? '(no key)';
-    const errMsg = task.error ? ` - ${task.error}` : '';
+    const cause = formatHiddenCause(task.cause);
+    const errMsg = task.error ? ` - ${task.error}${cause}` : '';
     lines.push(`  [${status}] ${key}: ${task.summary}${errMsg}`);
     if (task.warning) {
-      lines.push(`    ! ${task.warning}`);
+      lines.push(`    ! ${task.warning}${cause}`);
     }
   }
 
